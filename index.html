@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Directorio Pastoral y Escuela Dominical (v9)</title>
+<title>Directorio Pastoral y Escuela Dominical (v10)</title>
 <style>
   :root {
     --primary: #1e3a5f;
@@ -86,6 +86,7 @@
   .btn-att { color: #1e3a8a; border-color: #93c5fd; background: #dbeafe; }
   .btn-visit { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
   .btn-stats { color: #7c2d12; border-color: #fed7aa; background: #fff7ed; }
+  .btn-cal { color: #6b21a8; border-color: #e9d5ff; background: #faf5ff; }
   .btn-excel { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
   .btn-backup { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
 
@@ -101,8 +102,13 @@
     font-size: 0.88rem;
     display: none;
   }
+  .birthday-banner-actions {
+    margin-top: 8px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
 
-  /* Tarjeta compacta en pantalla principal */
   .member-card {
     background: var(--card);
     border-radius: 12px;
@@ -163,7 +169,6 @@
     transform: rotate(180deg);
   }
 
-  /* Panel desplegable con el resto de los datos */
   .card-details {
     display: none;
     padding: 0 14px 14px 14px;
@@ -194,6 +199,7 @@
   .tag-aula { background: #dcfce7; color: #166534; }
   .tag-ministry { background: #f3e8ff; color: #6b21a8; }
   .tag-spirit { background: #fce7f3; color: #9d174d; }
+  .tag-gps { background: #ccfbf1; color: #115e59; }
 
   .member-meta { font-size: 0.86rem; color: #374151; margin-bottom: 4px; word-break: break-word; }
   .member-notes {
@@ -226,6 +232,9 @@
   }
   .btn-call { background: #e0f2fe; color: #0369a1; }
   .btn-wa { background: #dcfce7; color: #15803d; }
+  .btn-bday { background: #fef3c7; color: #92400e; }
+  .btn-map-off { background: #ccfbf1; color: #0f766e; }
+  .btn-map-on { background: #f3e8ff; color: #6b21a8; }
   .btn-edit { background: #e0e7ff; color: #3730a3; }
   .btn-del { background: #fee2e2; color: #991b1b; }
 
@@ -245,7 +254,6 @@
     z-index: 90;
   }
 
-  /* Modal */
   .modal-backdrop {
     display: none;
     position: fixed;
@@ -302,6 +310,21 @@
     border-radius: 8px;
     font-size: 0.92rem;
   }
+  .gps-input-row {
+    display: flex;
+    gap: 6px;
+  }
+  .btn-gps-capture {
+    background: #0f766e;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
   .auto-dept-preview {
     background: #fef3c7;
     color: #92400e;
@@ -335,7 +358,6 @@
   .btn-cancel { background: #e5e7eb; color: #374151; padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
   .btn-save { background: var(--primary); color: white; padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
 
-  /* Tabs internos para Estadísticas y Visitación */
   .sub-tabs {
     display: flex;
     gap: 6px;
@@ -361,7 +383,6 @@
     border-color: var(--primary);
   }
 
-  /* Módulo de Asistencia */
   .att-controls {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -449,7 +470,6 @@
     border-color: var(--danger);
   }
 
-  /* Tarjetas de Seguimiento y Visitación */
   .followup-card {
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -482,7 +502,6 @@
   .badge-urgent { background: #fee2e2; color: #991b1b; }
   .badge-warn { background: #fef3c7; color: #92400e; }
 
-  /* Centro de Respaldo */
   .backup-option-card {
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -538,7 +557,6 @@
     display: none;
   }
 
-  /* Estilos de Estadísticas */
   .stats-kpi-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
@@ -669,7 +687,7 @@
 
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       const swCode = `
-        const CACHE_NAME = 'directorio-pastoral-v9';
+        const CACHE_NAME = 'directorio-pastoral-v10';
         self.addEventListener('install', (e) => {
           self.skipWaiting();
           e.waitUntil(
@@ -703,7 +721,7 @@
 <header>
   <div class="header-top">
     <h1>⛪ Directorio Pastoral <span class="badge-count" id="totalCount">0</span></h1>
-    <span style="font-size:0.75rem; opacity:0.85;">Sin Conexión · v9</span>
+    <span style="font-size:0.75rem; opacity:0.85;">Sin Conexión · v10</span>
   </div>
   <div class="search-bar">
     <input type="text" id="searchInput" placeholder="Buscar por nombre, aula, ministerio, dirección o nota...">
@@ -741,6 +759,7 @@
 <div class="toolbar">
   <button class="btn-tool btn-att" onclick="openAttendanceModal()">📋 Asistencia Dominical</button>
   <button class="btn-tool btn-visit" onclick="openFollowupModal()">🏠 Seguimiento y Visitación</button>
+  <button class="btn-tool btn-cal" onclick="exportBirthdaysICS()">📅 Cumpleaños al Calendario</button>
   <button class="btn-tool btn-stats" onclick="openStatsModal('ed')">📈 Estadísticas</button>
   <button class="btn-tool btn-excel" onclick="exportXLSX()">📊 Excel (.xlsx)</button>
   <button class="btn-tool btn-backup" onclick="openBackupModal()">💾 Respaldar / Restaurar</button>
@@ -755,9 +774,6 @@
 
 <button class="fab" onclick="openModal()">+ Nuevo Miembro</button>
 
-<!-- =========================================================
-     MODAL 1: PASE DE ASISTENCIA DOMINICAL POR AULAS
-     ========================================================= -->
 <div class="modal-backdrop" id="attendanceModalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -798,9 +814,6 @@
   </div>
 </div>
 
-<!-- =========================================================
-     MODAL 2: SEGUIMIENTO PASTORAL Y LISTA DE VISITACIÓN
-     ========================================================= -->
 <div class="modal-backdrop" id="followupModalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -822,9 +835,6 @@
   </div>
 </div>
 
-<!-- =========================================================
-     MODAL 3: ESTADÍSTICAS (ESCUELA DOMINICAL + CONGREGACIÓN)
-     ========================================================= -->
 <div class="modal-backdrop" id="statsModalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -846,9 +856,6 @@
   </div>
 </div>
 
-<!-- =========================================================
-     MODAL 4: CENTRO DE RESPALDO Y SINCRONIZACIÓN
-     ========================================================= -->
 <div class="modal-backdrop" id="backupModalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -858,7 +865,7 @@
 
     <div class="backup-option-card">
       <h3>1. Compartir o Descargar Respaldo Completo</h3>
-      <p>Exporta todas las fichas, fotografías y el historial completo de asistencia dominical en un archivo portátil compatible con WhatsApp, Bluetooth y Zapya.</p>
+      <p>Exporta todas las fichas, fotografías, coordenadas GPS y el historial completo de asistencia dominical en un archivo portátil compatible con WhatsApp, Bluetooth y Zapya.</p>
       <div class="backup-btn-row">
         <button type="button" class="btn-action-full btn-green" onclick="shareBackupFile()">📤 Compartir Archivo</button>
         <button type="button" class="btn-action-full btn-blue" onclick="downloadBackupFile()">⬇️ Descargar Archivo</button>
@@ -891,9 +898,6 @@
   </div>
 </div>
 
-<!-- =========================================================
-     MODAL 5: FORMULARIO DE MIEMBRO
-     ========================================================= -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -1011,7 +1015,15 @@
 
       <div class="form-group">
         <label>Dirección Particular</label>
-        <input type="text" id="address" placeholder="Calle, número, entre calles, reparto...">
+        <input type="text" id="address" placeholder="Calle, número, entre calles, reparto, municipio...">
+      </div>
+
+      <div class="form-group">
+        <label>Coordenadas GPS Exactas (opcional, para OsmAnd / Maps.me)</label>
+        <div class="gps-input-row">
+          <input type="text" id="gpsCoords" placeholder="Ej. 23.0875, -82.3612">
+          <button type="button" class="btn-gps-capture" onclick="captureCurrentGPS()">📍 Usar mi GPS</button>
+        </div>
       </div>
 
       <div class="form-group">
@@ -1037,7 +1049,6 @@
   let db = null;
   let currentPhotoData = '';
   let allMembers = [];
-  // attendanceRecords: { "YYYY-MM-DD": { "memberId": "present" | "absent" } }
   let attendanceRecords = {};
   let expandedIds = new Set();
   let lastStatsPlainText = '';
@@ -1049,7 +1060,7 @@
     const toast = document.getElementById('toastMsg');
     toast.textContent = msg;
     toast.style.display = 'block';
-    setTimeout(() => { toast.style.display = 'none'; }, 2800);
+    setTimeout(() => { toast.style.display = 'none'; }, 3000);
   }
 
   function initDB() {
@@ -1092,9 +1103,7 @@
   function saveAttendanceToStorage() {
     try {
       localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(attendanceRecords));
-    } catch (e) {
-      console.warn('Error guardando asistencia en localStorage', e);
-    }
+    } catch (e) {}
   }
 
   function loadFromLocalStorage() {
@@ -1116,9 +1125,7 @@
       try {
         const lightMembers = allMembers.map(m => ({ ...m, photo: '' }));
         localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(lightMembers));
-      } catch (e2) {
-        console.warn('Almacenamiento local secundario lleno', e2);
-      }
+      } catch (e2) {}
     }
   }
 
@@ -1176,8 +1183,6 @@
     return 'Sin clasificar';
   }
 
-  // Aula automática de Escuela Dominical:
-  // Párvulos: 2-6 | Primarios: 7-10 | Juveniles: 11-15 | Adultos y Jóvenes: 16+
   function getSundaySchoolAula(member) {
     if (member.sundaySchoolClass && member.sundaySchoolClass !== 'Automática') {
       return member.sundaySchoolClass;
@@ -1216,6 +1221,58 @@
       return `https://wa.me/${clean}?text=${encodeURIComponent(customText)}`;
     }
     return `https://wa.me/${clean}`;
+  }
+
+  function parseGpsString(raw) {
+    if (!raw) return null;
+    const match = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+    if (match) {
+      return { lat: match[1], lon: match[2] };
+    }
+    return null;
+  }
+
+  function getOfflineMapUrl(member) {
+    const coords = parseGpsString(member.gpsCoords);
+    const label = encodeURIComponent(member.fullName || 'Ubicación');
+    if (coords) {
+      return `geo:${coords.lat},${coords.lon}?q=${coords.lat},${coords.lon}(${label})`;
+    }
+    if (member.address && member.address.trim() !== '') {
+      return `geo:0,0?q=${encodeURIComponent(member.address.trim())}`;
+    }
+    return '';
+  }
+
+  function getGoogleMapsUrl(member) {
+    const coords = parseGpsString(member.gpsCoords);
+    if (coords) {
+      return `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lon}`;
+    }
+    if (member.address && member.address.trim() !== '') {
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(member.address.trim())}`;
+    }
+    return '';
+  }
+
+  function captureCurrentGPS() {
+    if (!navigator.geolocation) {
+      alert('Este dispositivo no permite obtener ubicación GPS desde el navegador.');
+      return;
+    }
+    showToast('🛰️ Obteniendo coordenadas GPS...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lon = pos.coords.longitude.toFixed(6);
+        document.getElementById('gpsCoords').value = `${lat}, ${lon}`;
+        showToast(`✅ Coordenadas capturadas: ${lat}, ${lon}`);
+      },
+      () => {
+        alert('No se pudo obtener el GPS. Asegúrese de tener activada la Ubicación en su teléfono.');
+      },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
   }
 
   function processPhoto(event) {
@@ -1263,6 +1320,7 @@
       document.getElementById('ministry').value = member.ministry || '';
       document.getElementById('phone').value = member.phone || '';
       document.getElementById('address').value = member.address || '';
+      document.getElementById('gpsCoords').value = member.gpsCoords || '';
       document.getElementById('notes').value = member.notes || '';
       currentPhotoData = member.photo || '';
       document.getElementById('photoPreview').src = currentPhotoData || defaultAvatar;
@@ -1271,6 +1329,7 @@
       document.getElementById('memberId').value = '';
       document.getElementById('sundaySchoolClass').value = 'Automática';
       document.getElementById('holySpiritBaptism').value = 'No especificado';
+      document.getElementById('gpsCoords').value = '';
       currentPhotoData = '';
       document.getElementById('photoPreview').src = defaultAvatar;
     }
@@ -1304,6 +1363,7 @@
       ministry: document.getElementById('ministry').value.trim(),
       phone: document.getElementById('phone').value.trim(),
       address: document.getElementById('address').value.trim(),
+      gpsCoords: document.getElementById('gpsCoords').value.trim(),
       notes: document.getElementById('notes').value.trim(),
       photo: currentPhotoData,
       updatedAt: new Date().toISOString()
@@ -1327,9 +1387,7 @@
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).put(member);
-      } catch (err) {
-        console.warn('IndexedDB ocupado', err);
-      }
+      } catch (err) {}
     }
   }
 
@@ -1357,9 +1415,7 @@
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
         tx.objectStore(STORE_NAME).delete(id);
-      } catch (err) {
-        console.warn(err);
-      }
+      } catch (err) {}
     }
   }
 
@@ -1371,16 +1427,102 @@
   }
 
   function checkBirthdays() {
-    const currentMonth = (new Date().getMonth() + 1).toString().padStart(2, '0');
+    const today = new Date();
+    const currentMonth = (today.getMonth() + 1).toString().padStart(2, '0');
+    const currentDay = today.getDate().toString().padStart(2, '0');
+
     const bdays = allMembers.filter(m => m.birthDate && m.birthDate.split('-')[1] === currentMonth);
+    const todayBdays = bdays.filter(m => m.birthDate.split('-')[2] === currentDay);
+
     const banner = document.getElementById('birthdayBanner');
     if (bdays.length > 0) {
       const names = bdays.map(b => `${b.fullName} (${b.birthDate.split('-')[2]})`).join(', ');
-      banner.innerHTML = `🎂 <strong>Cumpleaños este mes:</strong> ${names}`;
+      let todayHtml = '';
+      if (todayBdays.length > 0) {
+        const btns = todayBdays.map(tb => {
+          const firstName = tb.fullName.split(' ')[0];
+          const msg = `¡Feliz cumpleaños ${firstName}! Que el Señor te bendiga grandemente en este nuevo año de vida, te dé salud, paz y mucha prosperidad espiritual. Un fuerte abrazo de parte de tu iglesia.`;
+          const url = getWhatsAppUrl(tb.phone, msg);
+          return url ? `<a href="${url}" target="_blank" class="btn-sm btn-wa">🎂 Felicitar a ${escapeHtml(firstName)}</a>` : '';
+        }).join('');
+        todayHtml = `<div style="margin-top:6px; color:#b45309;">🎉 <strong>¡Hoy están de cumpleaños!:</strong> ${todayBdays.map(t => escapeHtml(t.fullName)).join(', ')}</div><div class="birthday-banner-actions">${btns}</div>`;
+      }
+      banner.innerHTML = `🎂 <strong>Cumpleaños este mes:</strong> ${escapeHtml(names)}${todayHtml}`;
       banner.style.display = 'block';
     } else {
       banner.style.display = 'none';
     }
+  }
+
+  async function exportBirthdaysICS() {
+    const withBday = allMembers.filter(m => m.birthDate && m.birthDate.split('-').length === 3);
+    if (withBday.length === 0) {
+      alert('Ningún miembro tiene fecha de nacimiento registrada todavía.');
+      return;
+    }
+
+    const currentYear = new Date().getFullYear();
+    let icsLines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Directorio Pastoral//Cumpleanos Iglesia//ES',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH'
+    ];
+
+    withBday.forEach(m => {
+      const parts = m.birthDate.split('-');
+      const mm = parts[1];
+      const dd = parts[2];
+      const dtStart = `${currentYear}${mm}${dd}`;
+      const uid = `bday-${m.id}@directoriopastoral.local`;
+
+      icsLines.push('BEGIN:VEVENT');
+      icsLines.push(`UID:${uid}`);
+      icsLines.push(`DTSTART;VALUE=DATE:${dtStart}`);
+      icsLines.push(`RRULE:FREQ=YEARLY`);
+      icsLines.push(`SUMMARY:🎂 Cumpleaños: ${m.fullName}`);
+      icsLines.push(`DESCRIPTION:Recordatorio pastoral de cumpleaños (${getSundaySchoolAula(m)}). Tel: ${m.phone || 'Sin teléfono'}`);
+      icsLines.push('BEGIN:VALARM');
+      icsLines.push('TRIGGER:PT8H');
+      icsLines.push('ACTION:DISPLAY');
+      icsLines.push(`DESCRIPTION:Hoy cumple años ${m.fullName}`);
+      icsLines.push('END:VALARM');
+      icsLines.push('END:VEVENT');
+    });
+
+    icsLines.push('END:VCALENDAR');
+    const icsContent = icsLines.join('
+');
+    const fileName = 'cumpleanos_iglesia.ics';
+
+    try {
+      const file = new File([icsContent], fileName, { type: 'text/calendar' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Cumpleaños de la Iglesia'
+        });
+        showToast('📅 Ábrelo con tu Calendario para activar alarmas');
+        return;
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    showToast('📅 Descargado cumpleanos_iglesia.ics. Tócalo en Descargas para añadirlo a tu Calendario.');
   }
 
   function renderMembers() {
@@ -1438,6 +1580,12 @@
       const classification = getClassification(m.birthDate, m.gender);
       const aula = getSundaySchoolAula(m);
       const waUrl = getWhatsAppUrl(m.phone);
+      const firstName = m.fullName.split(' ')[0];
+      const bdayMsg = `¡Feliz cumpleaños ${firstName}! Que el Señor te bendiga grandemente en este nuevo año de vida. Un abrazo de parte de tu iglesia.`;
+      const waBdayUrl = getWhatsAppUrl(m.phone, bdayMsg);
+      const offlineMapUrl = getOfflineMapUrl(m);
+      const googleMapUrl = getGoogleMapsUrl(m);
+      const hasGps = Boolean(parseGpsString(m.gpsCoords));
       const isExpanded = expandedIds.has(m.id);
       const spiritStatus = m.holySpiritBaptism && m.holySpiritBaptism !== 'No especificado' ? m.holySpiritBaptism : '';
 
@@ -1447,7 +1595,7 @@
             ${avatarHtml}
             <div class="member-name-wrap">
               <div class="member-name">${escapeHtml(m.fullName)}</div>
-              <div class="member-sub-aula">🏫 ${escapeHtml(aula)}</div>
+              <div class="member-sub-aula">🏫 ${escapeHtml(aula)}${m.birthDate ? ` · 🎂 ${formatDate(m.birthDate)}` : ''}</div>
             </div>
             <span class="expand-icon">▼</span>
           </div>
@@ -1459,6 +1607,7 @@
               <span class="member-tag tag-dept">${escapeHtml(classification)}${age !== null ? ` · ${age} años` : ''}</span>
               ${m.ministry ? `<span class="member-tag tag-ministry">🕊️ ${escapeHtml(m.ministry)}</span>` : ''}
               ${spiritStatus === 'Sí' ? `<span class="member-tag tag-spirit">🔥 Bautizado Esp. Santo</span>` : ''}
+              ${hasGps ? `<span class="member-tag tag-gps">🛰️ GPS Exacto</span>` : ''}
             </div>
             ${m.gender || m.maritalStatus ? `<div class="member-meta">👤 ${[m.gender, m.maritalStatus].filter(Boolean).join(' · ')}</div>` : ''}
             ${m.phone ? `<div class="member-meta">📞 ${escapeHtml(m.phone)}</div>` : ''}
@@ -1466,10 +1615,14 @@
             ${m.baptismDate ? `<div class="member-meta">💧 Bautismo en Agua: ${formatDate(m.baptismDate)}</div>` : ''}
             ${spiritStatus ? `<div class="member-meta">🔥 Bautismo en Espíritu Santo: <strong>${escapeHtml(spiritStatus)}</strong></div>` : ''}
             ${m.address ? `<div class="member-meta">📍 ${escapeHtml(m.address)}</div>` : ''}
+            ${m.gpsCoords ? `<div class="member-meta" style="font-size:0.78rem; color:#0f766e;">🛰️ Coordenadas: ${escapeHtml(m.gpsCoords)}</div>` : ''}
             ${m.notes ? `<div class="member-notes">${escapeHtml(m.notes)}</div>` : ''}
             <div class="card-actions">
               ${m.phone ? `<a href="tel:${m.phone}" class="btn-sm btn-call">📞 Llamar</a>` : ''}
               ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-sm btn-wa">💬 WhatsApp</a>` : ''}
+              ${waBdayUrl && groupFilter === 'Cumpleaños del mes' ? `<a href="${waBdayUrl}" target="_blank" class="btn-sm btn-bday">🎂 Felicitar</a>` : ''}
+              ${offlineMapUrl ? `<a href="${offlineMapUrl}" class="btn-sm btn-map-off">🧭 Mapa Offline</a>` : ''}
+              ${googleMapUrl ? `<a href="${googleMapUrl}" target="_blank" class="btn-sm btn-map-on">🗺️ Google Maps</a>` : ''}
               <button class="btn-sm btn-edit" onclick='editById("${m.id}")'>✏️ Editar</button>
               <button class="btn-sm btn-del" onclick='deleteMember("${m.id}", "${escapeHtml(m.fullName).replace(/"/g, "&quot;")}")'>🗑️ Borrar</button>
             </div>
@@ -1490,12 +1643,9 @@
     return div.innerHTML;
   }
 
-  /* =========================================================
-     MÓDULO 1: ASISTENCIA DOMINICAL POR AULAS
-     ========================================================= */
   function getMostRecentSundayStr() {
     const d = new Date();
-    const day = d.getDay(); // 0 = Domingo
+    const day = d.getDay();
     d.setDate(d.getDate() - day);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -1521,7 +1671,6 @@
       attendanceRecords[dateStr] = {};
     }
     if (attendanceRecords[dateStr][memberId] === status) {
-      // Si vuelve a pulsar el mismo botón, desmarca (sin registrar)
       delete attendanceRecords[dateStr][memberId];
     } else {
       attendanceRecords[dateStr][memberId] = status;
@@ -1571,6 +1720,7 @@
       ministry: '',
       phone: '',
       address: '',
+      gpsCoords: '',
       notes: `Visita registrada en Escuela Dominical el ${dateStr}`,
       photo: '',
       updatedAt: new Date().toISOString()
@@ -1621,7 +1771,6 @@
       <span style="color:#b91c1c;">❌ Ausentes: ${absentCount}</span>
     `;
 
-    // Preparar texto de parte dominical
     lastSundayPlainText =
 `PARTE DE ESCUELA DOMINICAL - ${formatDate(dateStr)}
 Aula: ${aulaFilter}
@@ -1670,11 +1819,7 @@ ${students.filter(m => dayMap[m.id] === 'absent').map(m => `- ${m.fullName} (${g
     }
   }
 
-  /* =========================================================
-     MÓDULO 2: SEGUIMIENTO Y VISITACIÓN (1RA VS 2+ AUSENCIAS)
-     ========================================================= */
   function getConsecutiveAbsences(memberId) {
-    // Ordenar las fechas registradas de más reciente a más antigua
     const sortedDates = Object.keys(attendanceRecords).sort((a, b) => b.localeCompare(a));
     let streak = 0;
     let lastAbsentDate = '';
@@ -1685,9 +1830,8 @@ ${students.filter(m => dayMap[m.id] === 'absent').map(m => `- ${m.fullName} (${g
         streak++;
         if (!lastAbsentDate) lastAbsentDate = d;
       } else if (status === 'present') {
-        break; // Se rompe la racha de ausencias al encontrar una asistencia
+        break;
       }
-      // Si el alumno no fue marcado ese domingo (sin dato), se continúa revisando domingos anteriores
     }
     return { streak, lastAbsentDate };
   }
@@ -1721,10 +1865,8 @@ ${students.filter(m => dayMap[m.id] === 'absent').map(m => `- ${m.fullName} (${g
       }
     });
 
-    // Ordenar visitación de mayor número de ausencias seguidas a menor
     visitList.sort((a, b) => b.streak - a.streak);
 
-    // Texto copiable de lista de visitación
     lastVisitationPlainText =
 `LISTA DE VISITACIÓN PASTORAL (${new Date().toLocaleDateString()})
 Miembros con 2 o más ausencias seguidas a Escuela Dominical:
@@ -1757,6 +1899,8 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
         : `Hola ${firstName}, bendiciones. Te extrañamos este domingo en la clase de ${aula} de la Escuela Dominical. Esperamos que todo esté bien contigo y tu familia. ¡Un abrazo!`;
 
       const waUrl = getWhatsAppUrl(m.phone, waMsg);
+      const offlineMapUrl = getOfflineMapUrl(m);
+      const googleMapUrl = getGoogleMapsUrl(m);
 
       return `
         <div class="followup-card ${isUrgent ? 'urgent' : 'first-abs'}">
@@ -1772,9 +1916,11 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
           ${m.address ? `<div class="member-meta">📍 ${escapeHtml(m.address)}</div>` : ''}
           ${m.phone ? `<div class="member-meta">📞 ${escapeHtml(m.phone)}</div>` : '<div class="member-meta" style="color:#9ca3af;">📞 Sin teléfono registrado</div>'}
           <div class="card-actions" style="margin-top:8px;">
-            ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-sm btn-wa">💬 Enviar Mensaje WhatsApp</a>` : ''}
+            ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-sm btn-wa">💬 WhatsApp</a>` : ''}
+            ${offlineMapUrl ? `<a href="${offlineMapUrl}" class="btn-sm btn-map-off">🧭 Mapa Offline</a>` : ''}
+            ${googleMapUrl ? `<a href="${googleMapUrl}" target="_blank" class="btn-sm btn-map-on">🗺️ Google Maps</a>` : ''}
             ${m.phone ? `<a href="tel:${m.phone}" class="btn-sm btn-call">📞 Llamar</a>` : ''}
-            <button type="button" class="btn-sm btn-edit" onclick='closeFollowupModal(); editById("${m.id}")'>✏️ Ver Ficha</button>
+            <button type="button" class="btn-sm btn-edit" onclick='closeFollowupModal(); editById("${m.id}")'>✏️ Ficha</button>
           </div>
         </div>
       `;
@@ -1790,9 +1936,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     }
   }
 
-  /* =========================================================
-     MÓDULO 3: ESTADÍSTICAS (ESCUELA DOMINICAL + CONGREGACIÓN)
-     ========================================================= */
   function renderBar(label, count, total, colorClass = '') {
     const pct = total > 0 ? Math.round((count / total) * 100) : 0;
     return `
@@ -1831,7 +1974,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     const container = document.getElementById('statsContent');
     const allDates = Object.keys(attendanceRecords).sort((a, b) => b.localeCompare(a));
 
-    // Distribución de matrícula actual por aulas
     const aulas = ['Párvulos (2-6)', 'Primarios (7-10)', 'Juveniles (11-15)', 'Adultos y Jóvenes (16+)'];
     const matriculaByAula = {};
     aulas.forEach(a => matriculaByAula[a] = 0);
@@ -1863,7 +2005,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     const currentYear = String(now.getFullYear());
     const currentMonthPrefix = `${currentYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
 
-    // 1. Último domingo (semanal)
     const lastSunday = allDates[0];
     const lastMap = attendanceRecords[lastSunday] || {};
     const lastPresent = Object.values(lastMap).filter(v => v === 'present').length;
@@ -1871,7 +2012,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     const lastTotalMarked = lastPresent + lastAbsent;
     const lastPct = lastTotalMarked > 0 ? Math.round((lastPresent / lastTotalMarked) * 100) : 0;
 
-    // 2. Resumen del mes actual
     const monthDates = allDates.filter(d => d.startsWith(currentMonthPrefix));
     let monthPresentSum = 0;
     let monthTotalSum = 0;
@@ -1883,7 +2023,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     const monthAvgPresent = monthDates.length > 0 ? (monthPresentSum / monthDates.length).toFixed(1) : '0';
     const monthPct = monthTotalSum > 0 ? Math.round((monthPresentSum / monthTotalSum) * 100) : 0;
 
-    // 3. Resumen del año actual y desglose por los 12 meses
     const yearDates = allDates.filter(d => d.startsWith(currentYear));
     let yearPresentSum = 0;
     let yearTotalSum = 0;
@@ -1913,7 +2052,6 @@ ${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.stre
     const yearAvgPresent = yearDates.length > 0 ? (yearPresentSum / yearDates.length).toFixed(1) : '0';
     const yearPct = yearTotalSum > 0 ? Math.round((yearPresentSum / yearTotalSum) * 100) : 0;
 
-    // 4. Desglose del último domingo por aula
     const lastSundayByAulaHtml = aulas.map(aulaName => {
       const classMembers = allMembers.filter(m => getSundaySchoolAula(m) === aulaName);
       let p = 0;
@@ -2138,9 +2276,6 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
     }
   }
 
-  /* =========================================================
-     MÓDULO 4: RESPALDO Y SINCRONIZACIÓN (MIEMBROS + ASISTENCIA)
-     ========================================================= */
   function openBackupModal() {
     document.getElementById('pasteBackupArea').style.display = 'none';
     document.getElementById('btnProcessPaste').style.display = 'none';
@@ -2162,7 +2297,7 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
 
   function buildFullBackupPayload() {
     return JSON.stringify({
-      version: 9,
+      version: 10,
       exportedAt: new Date().toISOString(),
       members: allMembers,
       attendance: attendanceRecords
@@ -2224,7 +2359,7 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
 
   function copyBackupText() {
     const dataStr = JSON.stringify({
-      version: 9,
+      version: 10,
       members: allMembers,
       attendance: attendanceRecords
     });
@@ -2247,14 +2382,11 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
     try {
       document.execCommand('copy');
       showToast('📋 Copiado al portapapeles');
-    } catch (e) {
-      alert('No se pudo copiar automáticamente.');
-    }
+    } catch (e) {}
     document.body.removeChild(ta);
   }
 
   function mergeImportedPayload(parsedData) {
-    // Soporta tanto el formato anterior (array directo de miembros) como el formato v9 ({ members, attendance })
     let importedMembers = [];
     let importedAttendance = {};
 
@@ -2277,7 +2409,6 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
       }
     });
 
-    // Fusionar asistencias por fecha y alumno
     let mergedDatesCount = 0;
     Object.entries(importedAttendance).forEach(([dateKey, dayObj]) => {
       if (dayObj && typeof dayObj === 'object') {
@@ -2342,9 +2473,6 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
     }
   }
 
-  /* =========================================================
-     MÓDULO 5: EXPORTACIÓN EXCEL .XLSX (2 HOJAS: MIEMBROS + ASISTENCIA)
-     ========================================================= */
   function xmlEscape(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -2489,7 +2617,6 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
       return;
     }
 
-    // Hoja 1: Directorio de Miembros
     const headers1 = [
       'Nombre y Apellidos',
       'Sexo',
@@ -2505,6 +2632,7 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
       'Ausencias Seguidas',
       'Teléfono',
       'Dirección',
+      'Coordenadas GPS',
       'Notas Pastorales'
     ];
 
@@ -2529,11 +2657,11 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
         streak,
         m.phone || '',
         m.address || '',
+        m.gpsCoords || '',
         m.notes || ''
       ]);
     });
 
-    // Hoja 2: Registro de Asistencia Dominical
     const sortedDates = Object.keys(attendanceRecords).sort();
     const headers2 = ['Alumno', 'Aula Escuela Dominical', ...sortedDates, 'Total Presentes', 'Total Ausentes'];
     const rows2 = [headers2];
@@ -2614,7 +2742,7 @@ ${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
     <col min="6" max="8" width="18" customWidth="1"/>
     <col min="9" max="12" width="16" customWidth="1"/>
     <col min="13" max="13" width="16" customWidth="1"/>
-    <col min="14" max="15" width="32" customWidth="1"/>
+    <col min="14" max="16" width="32" customWidth="1"/>
   </cols>
   <sheetData>${buildSheetRowsXml(rows1)}</sheetData>
 </worksheet>`;

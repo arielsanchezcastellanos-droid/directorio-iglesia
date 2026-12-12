@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Directorio Pastoral - Base de Datos de Miembros (v8)</title>
+<title>Directorio Pastoral y Escuela Dominical (v9)</title>
 <style>
   :root {
     --primary: #1e3a5f;
@@ -65,7 +65,7 @@
     gap: 8px;
     padding: 12px 16px 4px;
     overflow-x: auto;
-    max-width: 720px;
+    max-width: 740px;
     margin: 0 auto;
   }
   .btn-tool {
@@ -83,11 +83,13 @@
     gap: 5px;
   }
   .btn-tool:active { background: #eef2f6; }
+  .btn-att { color: #1e3a8a; border-color: #93c5fd; background: #dbeafe; }
+  .btn-visit { color: #991b1b; border-color: #fecaca; background: #fef2f2; }
   .btn-stats { color: #7c2d12; border-color: #fed7aa; background: #fff7ed; }
   .btn-excel { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
   .btn-backup { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
 
-  .container { padding: 12px 16px; max-width: 720px; margin: 0 auto; }
+  .container { padding: 12px 16px; max-width: 740px; margin: 0 auto; }
 
   .birthday-banner {
     background: #fef3c7;
@@ -145,6 +147,11 @@
     color: var(--primary);
     word-break: break-word;
   }
+  .member-sub-aula {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
   .expand-icon {
     color: var(--muted);
     font-size: 0.9rem;
@@ -183,18 +190,11 @@
     color: #0369a1;
     font-weight: 600;
   }
-  .tag-dept {
-    background: #fef3c7;
-    color: #92400e;
-  }
-  .tag-ministry {
-    background: #f3e8ff;
-    color: #6b21a8;
-  }
-  .tag-spirit {
-    background: #fce7f3;
-    color: #9d174d;
-  }
+  .tag-dept { background: #fef3c7; color: #92400e; }
+  .tag-aula { background: #dcfce7; color: #166534; }
+  .tag-ministry { background: #f3e8ff; color: #6b21a8; }
+  .tag-spirit { background: #fce7f3; color: #9d174d; }
+
   .member-meta { font-size: 0.86rem; color: #374151; margin-bottom: 4px; word-break: break-word; }
   .member-notes {
     background: #fffbeb;
@@ -254,26 +254,26 @@
     z-index: 200;
     align-items: center;
     justify-content: center;
-    padding: 14px;
+    padding: 12px;
   }
   .modal {
     background: white;
     border-radius: 14px;
     width: 100%;
-    max-width: 540px;
+    max-width: 560px;
     max-height: 92vh;
     overflow-y: auto;
-    padding: 20px;
+    padding: 18px;
   }
   .modal-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     border-bottom: 1px solid var(--border);
     padding-bottom: 10px;
   }
-  .modal h2 { font-size: 1.15rem; color: var(--primary); margin: 0; }
+  .modal h2 { font-size: 1.12rem; color: var(--primary); margin: 0; }
   .btn-close-x {
     background: #f3f4f6;
     border: none;
@@ -307,9 +307,10 @@
     color: #92400e;
     padding: 7px 10px;
     border-radius: 6px;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     font-weight: 600;
     margin-bottom: 11px;
+    line-height: 1.4;
   }
   .photo-preview-wrap {
     display: flex;
@@ -329,9 +330,157 @@
     justify-content: flex-end;
     gap: 10px;
     margin-top: 14px;
+    flex-wrap: wrap;
   }
   .btn-cancel { background: #e5e7eb; color: #374151; padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
   .btn-save { background: var(--primary); color: white; padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+  /* Tabs internos para Estadísticas y Visitación */
+  .sub-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    overflow-x: auto;
+  }
+  .sub-tab-btn {
+    padding: 7px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sub-tab-btn.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+  }
+
+  /* Módulo de Asistencia */
+  .att-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: #f8fafc;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .att-summary-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #1e3a8a;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .att-quick-btns {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .att-list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    background: white;
+    gap: 10px;
+  }
+  .att-list-item.present {
+    border-color: #86efac;
+    background: #f0fdf4;
+  }
+  .att-list-item.absent {
+    border-color: #fecaca;
+    background: #fef2f2;
+  }
+  .att-person-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .att-person-name {
+    font-weight: 700;
+    font-size: 0.94rem;
+    color: var(--primary);
+  }
+  .att-person-sub {
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .att-toggle-group {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn-att-state {
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid #d1d5db;
+    background: white;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-att-state.active-present {
+    background: var(--success);
+    color: white;
+    border-color: var(--success);
+  }
+  .btn-att-state.active-absent {
+    background: var(--danger);
+    color: white;
+    border-color: var(--danger);
+  }
+
+  /* Tarjetas de Seguimiento y Visitación */
+  .followup-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+    background: white;
+  }
+  .followup-card.urgent {
+    border-left: 4px solid var(--danger);
+    background: #fffafa;
+  }
+  .followup-card.first-abs {
+    border-left: 4px solid var(--accent);
+    background: #fffdf7;
+  }
+  .followup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .followup-badge {
+    font-size: 0.73rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .badge-urgent { background: #fee2e2; color: #991b1b; }
+  .badge-warn { background: #fef3c7; color: #92400e; }
 
   /* Centro de Respaldo */
   .backup-option-card {
@@ -404,7 +553,7 @@
     text-align: center;
   }
   .kpi-value {
-    font-size: 1.45rem;
+    font-size: 1.4rem;
     font-weight: 800;
     color: var(--primary);
   }
@@ -476,10 +625,10 @@
 
   .empty-state {
     text-align: center;
-    padding: 45px 20px;
+    padding: 35px 20px;
     color: var(--muted);
   }
-  .empty-state p { margin-bottom: 12px; }
+  .empty-state p { margin-bottom: 10px; }
 
   .toast {
     position: fixed;
@@ -505,10 +654,9 @@
 <link id="pwaManifest" rel="manifest">
 <script>
   (function() {
-    // Generar manifiesto PWA dinámico para instalación nativa desde HTTPS
     const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%231e3a5f'/%3E%3Cpath d='M256 90v332M150 196h212' stroke='%23ffffff' stroke-width='46' stroke-linecap='round'/%3E%3C/svg%3E";
     const manifestObj = {
-      name: "Directorio Pastoral",
+      name: "Directorio Pastoral y Escuela Dominical",
       short_name: "Directorio",
       start_url: "./",
       display: "standalone",
@@ -519,10 +667,9 @@
     const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
     document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
 
-    // Registrar Service Worker cuando se abre desde HTTPS para uso 100% offline
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       const swCode = `
-        const CACHE_NAME = 'directorio-pastoral-v8';
+        const CACHE_NAME = 'directorio-pastoral-v9';
         self.addEventListener('install', (e) => {
           self.skipWaiting();
           e.waitUntil(
@@ -556,20 +703,28 @@
 <header>
   <div class="header-top">
     <h1>⛪ Directorio Pastoral <span class="badge-count" id="totalCount">0</span></h1>
-    <span style="font-size:0.75rem; opacity:0.85;">Sin Conexión · v8</span>
+    <span style="font-size:0.75rem; opacity:0.85;">Sin Conexión · v9</span>
   </div>
   <div class="search-bar">
-    <input type="text" id="searchInput" placeholder="Buscar por nombre, ministerio, dirección o nota...">
+    <input type="text" id="searchInput" placeholder="Buscar por nombre, aula, ministerio, dirección o nota...">
     <div class="filter-row">
       <select id="deptFilter" class="filter-select">
-        <option value="Todos">Todos los grupos</option>
-        <option value="Juveniles">Juveniles (11-15)</option>
-        <option value="Jóvenes">Jóvenes (16-35)</option>
-        <option value="Damas">Damas (36-65)</option>
-        <option value="Caballeros">Caballeros (36-65)</option>
-        <option value="Adulto Mayor">Adulto Mayor (66+)</option>
-        <option value="Niños">Niños (0-10)</option>
-        <option value="Sin clasificar">Sin clasificar</option>
+        <option value="Todos">Todos los grupos / aulas</option>
+        <optgroup label="Aulas Escuela Dominical">
+          <option value="Aula: Párvulos (2-6)">🏫 Aula Párvulos (2-6)</option>
+          <option value="Aula: Primarios (7-10)">🏫 Aula Primarios (7-10)</option>
+          <option value="Aula: Juveniles (11-15)">🏫 Aula Juveniles (11-15)</option>
+          <option value="Aula: Adultos y Jóvenes (16+)">🏫 Aula Adultos y Jóvenes (16+)</option>
+        </optgroup>
+        <optgroup label="Departamentos Iglesia">
+          <option value="Niños">Niños (0-10)</option>
+          <option value="Juveniles">Juveniles (11-15)</option>
+          <option value="Jóvenes">Jóvenes (16-35)</option>
+          <option value="Damas">Damas (36-65)</option>
+          <option value="Caballeros">Caballeros (36-65)</option>
+          <option value="Adulto Mayor">Adulto Mayor (66+)</option>
+          <option value="Sin clasificar">Sin clasificar</option>
+        </optgroup>
       </select>
       <select id="groupFilter" class="filter-select">
         <option value="Todos">Todos los estados</option>
@@ -584,7 +739,9 @@
 </header>
 
 <div class="toolbar">
-  <button class="btn-tool btn-stats" onclick="openStatsModal()">📈 Estadísticas</button>
+  <button class="btn-tool btn-att" onclick="openAttendanceModal()">📋 Asistencia Dominical</button>
+  <button class="btn-tool btn-visit" onclick="openFollowupModal()">🏠 Seguimiento y Visitación</button>
+  <button class="btn-tool btn-stats" onclick="openStatsModal('ed')">📈 Estadísticas</button>
   <button class="btn-tool btn-excel" onclick="exportXLSX()">📊 Excel (.xlsx)</button>
   <button class="btn-tool btn-backup" onclick="openBackupModal()">💾 Respaldar / Restaurar</button>
 </div>
@@ -594,11 +751,104 @@
   <div id="membersList"></div>
 </div>
 
-<div id="toastMsg" class="toast">✅ Ficha guardada correctamente</div>
+<div id="toastMsg" class="toast">✅ Guardado correctamente</div>
 
 <button class="fab" onclick="openModal()">+ Nuevo Miembro</button>
 
-<!-- Modal Centro de Respaldo y Sincronización -->
+<!-- =========================================================
+     MODAL 1: PASE DE ASISTENCIA DOMINICAL POR AULAS
+     ========================================================= -->
+<div class="modal-backdrop" id="attendanceModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📋 Asistencia Escuela Dominical</h2>
+      <button type="button" class="btn-close-x" onclick="closeAttendanceModal()">✕</button>
+    </div>
+
+    <div class="att-controls">
+      <div>
+        <label style="font-size:0.78rem; font-weight:700; color:#374151; display:block; margin-bottom:3px;">Fecha del Domingo</label>
+        <input type="date" id="attDateInput" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.88rem;" onchange="renderAttendanceList()">
+      </div>
+      <div>
+        <label style="font-size:0.78rem; font-weight:700; color:#374151; display:block; margin-bottom:3px;">Aula / Grupo</label>
+        <select id="attAulaSelect" style="width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:7px; font-size:0.88rem;" onchange="renderAttendanceList()">
+          <option value="Todas">Todas las aulas</option>
+          <option value="Párvulos (2-6)">Párvulos (2-6 años)</option>
+          <option value="Primarios (7-10)">Primarios (7-10 años)</option>
+          <option value="Juveniles (11-15)">Juveniles (11-15 años)</option>
+          <option value="Adultos y Jóvenes (16+)">Adultos y Jóvenes (16+)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="attSummaryBar" class="att-summary-bar"></div>
+
+    <div class="att-quick-btns">
+      <button type="button" class="btn-tool" style="flex:1; justify-content:center;" onclick="markAllInView('present')">✅ Todos Presentes</button>
+      <button type="button" class="btn-tool" style="flex:1; justify-content:center;" onclick="quickAddVisitor()">➕ Visita Rápida</button>
+    </div>
+
+    <div id="attendanceListContainer" style="max-height: 48vh; overflow-y: auto;"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-tool" onclick="copySundayReport()">📋 Copiar Parte del Domingo</button>
+      <button type="button" class="btn-save" onclick="saveAttendanceAndClose()">💾 Guardar Asistencia</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 2: SEGUIMIENTO PASTORAL Y LISTA DE VISITACIÓN
+     ========================================================= -->
+<div class="modal-backdrop" id="followupModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>🏠 Seguimiento y Visitación</h2>
+      <button type="button" class="btn-close-x" onclick="closeFollowupModal()">✕</button>
+    </div>
+
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="tabVisit2Plus" onclick="switchFollowupTab('visit')">🚨 Visitación (2+ Ausencias)</button>
+      <button type="button" class="sub-tab-btn" id="tabFirstAbs" onclick="switchFollowupTab('first')">💬 1ra Ausencia (WhatsApp)</button>
+    </div>
+
+    <div id="followupListContainer"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-tool" onclick="copyVisitationList()">📋 Copiar Lista de Visitación</button>
+      <button type="button" class="btn-save" onclick="closeFollowupModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 3: ESTADÍSTICAS (ESCUELA DOMINICAL + CONGREGACIÓN)
+     ========================================================= -->
+<div class="modal-backdrop" id="statsModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📈 Estadísticas e Informes</h2>
+      <button type="button" class="btn-close-x" onclick="closeStatsModal()">✕</button>
+    </div>
+
+    <div class="sub-tabs">
+      <button type="button" class="sub-tab-btn active" id="tabStatsED" onclick="renderStatsView('ed')">🏫 Escuela Dominical</button>
+      <button type="button" class="sub-tab-btn" id="tabStatsGen" onclick="renderStatsView('gen')">⛪ Congregación General</button>
+    </div>
+
+    <div id="statsContent"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-tool" onclick="copyStatsReport()">📋 Copiar Resumen</button>
+      <button type="button" class="btn-save" onclick="closeStatsModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     MODAL 4: CENTRO DE RESPALDO Y SINCRONIZACIÓN
+     ========================================================= -->
 <div class="modal-backdrop" id="backupModalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -607,8 +857,8 @@
     </div>
 
     <div class="backup-option-card">
-      <h3>1. Compartir o Descargar Archivo de Respaldo (Con Fotos)</h3>
-      <p>Genera un archivo de respaldo compatible con WhatsApp, Bluetooth y Zapya sin enviar mensajes largos de texto. Incluye todas las fichas y fotografías.</p>
+      <h3>1. Compartir o Descargar Respaldo Completo</h3>
+      <p>Exporta todas las fichas, fotografías y el historial completo de asistencia dominical en un archivo portátil compatible con WhatsApp, Bluetooth y Zapya.</p>
       <div class="backup-btn-row">
         <button type="button" class="btn-action-full btn-green" onclick="shareBackupFile()">📤 Compartir Archivo</button>
         <button type="button" class="btn-action-full btn-blue" onclick="downloadBackupFile()">⬇️ Descargar Archivo</button>
@@ -617,16 +867,16 @@
 
     <div class="backup-option-card">
       <h3>2. Restaurar / Fusionar Datos Recibidos</h3>
-      <p>Seleccione el archivo de respaldo recibido (<strong>.txt</strong> o <strong>.json</strong>) para integrar los registros nuevos con los que ya tiene guardados.</p>
+      <p>Integra tanto los miembros nuevos como los pases de asistencia tomados por otros maestros sin borrar sus datos actuales.</p>
       <div class="backup-btn-row">
-        <button type="button" class="btn-action-full btn-amber" onclick="document.getElementById('importFile').click()">📂 Cargar Archivo de Respaldo</button>
+        <button type="button" class="btn-action-full btn-amber" onclick="document.getElementById('importFile').click()">📂 Cargar Archivo (.txt / .json)</button>
       </div>
       <input type="file" id="importFile" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="importBackupFile(event)">
     </div>
 
     <div class="backup-option-card">
       <h3>3. Opción Avanzada (Portapapeles)</h3>
-      <p>Solo si necesita copiar o pegar el código de respaldo manualmente.</p>
+      <p>Copiar o pegar el código de respaldo manualmente.</p>
       <div class="backup-btn-row">
         <button type="button" class="btn-action-full btn-outline" onclick="copyBackupText()">📋 Copiar Código</button>
         <button type="button" class="btn-action-full btn-outline" onclick="togglePasteBox()">📝 Pegar Código</button>
@@ -641,7 +891,9 @@
   </div>
 </div>
 
-<!-- Modal Formulario Miembro -->
+<!-- =========================================================
+     MODAL 5: FORMULARIO DE MIEMBRO
+     ========================================================= -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal">
     <div class="modal-header">
@@ -682,6 +934,18 @@
 
       <div id="deptPreviewBox" class="auto-dept-preview">
         Clasificación automática: Indique sexo y fecha de nacimiento
+      </div>
+
+      <div class="form-group">
+        <label>Aula de Escuela Dominical</label>
+        <select id="sundaySchoolClass">
+          <option value="Automática">Automática según la edad</option>
+          <option value="Párvulos (2-6)">Párvulos (2-6 años)</option>
+          <option value="Primarios (7-10)">Primarios (7-10 años)</option>
+          <option value="Juveniles (11-15)">Juveniles (11-15 años)</option>
+          <option value="Adultos y Jóvenes (16+)">Adultos y Jóvenes (16+)</option>
+          <option value="No asiste / Cuna">No asiste / Cuna (0-1 año)</option>
+        </select>
       </div>
 
       <div class="form-row">
@@ -741,7 +1005,7 @@
       </div>
 
       <div class="form-group">
-        <label>Teléfono / WhatsApp</label>
+        <label>Teléfono / WhatsApp (o del padre/madre si es niño)</label>
         <input type="tel" id="phone" placeholder="Ej. +53 5XXXXXXX">
       </div>
 
@@ -763,31 +1027,23 @@
   </div>
 </div>
 
-<!-- Modal Estadísticas -->
-<div class="modal-backdrop" id="statsModalBackdrop">
-  <div class="modal">
-    <div class="modal-header">
-      <h2>📈 Estadísticas de la Congregación</h2>
-      <button type="button" class="btn-close-x" onclick="closeStatsModal()">✕</button>
-    </div>
-    <div id="statsContent"></div>
-    <div class="modal-footer">
-      <button type="button" class="btn-tool" onclick="copyStatsReport()">📋 Copiar Resumen</button>
-      <button type="button" class="btn-save" onclick="closeStatsModal()">Cerrar</button>
-    </div>
-  </div>
-</div>
-
 <script>
   const DB_NAME = 'IglesiaPastoralDB';
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   const STORE_NAME = 'miembros';
   const STORAGE_FALLBACK_KEY = 'IglesiaPastoralBackupLocal';
+  const ATTENDANCE_STORAGE_KEY = 'IglesiaPastoralAsistenciaV9';
+
   let db = null;
   let currentPhotoData = '';
   let allMembers = [];
+  // attendanceRecords: { "YYYY-MM-DD": { "memberId": "present" | "absent" } }
+  let attendanceRecords = {};
   let expandedIds = new Set();
   let lastStatsPlainText = '';
+  let lastSundayPlainText = '';
+  let lastVisitationPlainText = '';
+  let currentFollowupTab = 'visit';
 
   function showToast(msg) {
     const toast = document.getElementById('toastMsg');
@@ -797,6 +1053,7 @@
   }
 
   function initDB() {
+    loadAttendanceFromStorage();
     if (!window.indexedDB) {
       loadFromLocalStorage();
       return;
@@ -823,6 +1080,23 @@
     }
   }
 
+  function loadAttendanceFromStorage() {
+    try {
+      const raw = localStorage.getItem(ATTENDANCE_STORAGE_KEY);
+      attendanceRecords = raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      attendanceRecords = {};
+    }
+  }
+
+  function saveAttendanceToStorage() {
+    try {
+      localStorage.setItem(ATTENDANCE_STORAGE_KEY, JSON.stringify(attendanceRecords));
+    } catch (e) {
+      console.warn('Error guardando asistencia en localStorage', e);
+    }
+  }
+
   function loadFromLocalStorage() {
     try {
       const raw = localStorage.getItem(STORAGE_FALLBACK_KEY);
@@ -839,8 +1113,6 @@
     try {
       localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(allMembers));
     } catch (e) {
-      // Si se supera el límite de 5MB de localStorage por muchas fotos, guardar sin fotos en localStorage
-      // manteniendo las fotos intactas en memoria e IndexedDB
       try {
         const lightMembers = allMembers.map(m => ({ ...m, photo: '' }));
         localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(lightMembers));
@@ -904,24 +1176,44 @@
     return 'Sin clasificar';
   }
 
+  // Aula automática de Escuela Dominical:
+  // Párvulos: 2-6 | Primarios: 7-10 | Juveniles: 11-15 | Adultos y Jóvenes: 16+
+  function getSundaySchoolAula(member) {
+    if (member.sundaySchoolClass && member.sundaySchoolClass !== 'Automática') {
+      return member.sundaySchoolClass;
+    }
+    const age = calculateAge(member.birthDate);
+    if (age === null) return 'Adultos y Jóvenes (16+)';
+    if (age < 2) return 'No asiste / Cuna';
+    if (age >= 2 && age <= 6) return 'Párvulos (2-6)';
+    if (age >= 7 && age <= 10) return 'Primarios (7-10)';
+    if (age >= 11 && age <= 15) return 'Juveniles (11-15)';
+    return 'Adultos y Jóvenes (16+)';
+  }
+
   function updateDeptPreview() {
     const birthDate = document.getElementById('birthDate').value;
     const gender = document.getElementById('gender').value;
     const age = calculateAge(birthDate);
     const group = getClassification(birthDate, gender);
+    const tempMember = { birthDate, sundaySchoolClass: 'Automática' };
+    const aula = getSundaySchoolAula(tempMember);
     const box = document.getElementById('deptPreviewBox');
     if (age !== null) {
-      box.textContent = `Clasificación automática: ${group} (${age} años)`;
+      box.innerHTML = `Departamento: <strong>${group}</strong> (${age} años)<br>Aula Escuela Dominical sugerida: <strong>${aula}</strong>`;
     } else {
       box.textContent = 'Clasificación automática: Indique fecha de nacimiento y sexo';
     }
   }
 
-  function getWhatsAppUrl(phone) {
+  function getWhatsAppUrl(phone, customText = '') {
     if (!phone) return '';
     let clean = phone.replace(/[^0-9]/g, '');
     if (clean.length === 8 && clean.startsWith('5')) {
       clean = '53' + clean;
+    }
+    if (customText) {
+      return `https://wa.me/${clean}?text=${encodeURIComponent(customText)}`;
     }
     return `https://wa.me/${clean}`;
   }
@@ -963,6 +1255,7 @@
       document.getElementById('fullName').value = member.fullName;
       document.getElementById('gender').value = member.gender || '';
       document.getElementById('birthDate').value = member.birthDate || '';
+      document.getElementById('sundaySchoolClass').value = member.sundaySchoolClass || 'Automática';
       document.getElementById('maritalStatus').value = member.maritalStatus || '';
       document.getElementById('category').value = member.category || 'Miembro activo';
       document.getElementById('baptismDate').value = member.baptismDate || '';
@@ -976,6 +1269,7 @@
     } else {
       document.getElementById('modalTitle').textContent = 'Agregar Miembro';
       document.getElementById('memberId').value = '';
+      document.getElementById('sundaySchoolClass').value = 'Automática';
       document.getElementById('holySpiritBaptism').value = 'No especificado';
       currentPhotoData = '';
       document.getElementById('photoPreview').src = defaultAvatar;
@@ -1002,6 +1296,7 @@
       fullName: nameVal,
       gender: document.getElementById('gender').value,
       birthDate: document.getElementById('birthDate').value,
+      sundaySchoolClass: document.getElementById('sundaySchoolClass').value,
       maritalStatus: document.getElementById('maritalStatus').value,
       category: document.getElementById('category').value,
       baptismDate: document.getElementById('baptismDate').value,
@@ -1096,15 +1391,24 @@
 
     const filtered = allMembers.filter(m => {
       const classification = getClassification(m.birthDate, m.gender);
+      const aula = getSundaySchoolAula(m);
       const matchesText =
         m.fullName.toLowerCase().includes(query) ||
+        aula.toLowerCase().includes(query) ||
         (m.address && m.address.toLowerCase().includes(query)) ||
         (m.ministry && m.ministry.toLowerCase().includes(query)) ||
         (m.notes && m.notes.toLowerCase().includes(query)) ||
         (m.phone && m.phone.includes(query));
       
       if (!matchesText) return false;
-      if (deptFilter !== 'Todos' && classification !== deptFilter) return false;
+      if (deptFilter !== 'Todos') {
+        if (deptFilter.startsWith('Aula: ')) {
+          const targetAula = deptFilter.replace('Aula: ', '');
+          if (aula !== targetAula) return false;
+        } else {
+          if (classification !== deptFilter) return false;
+        }
+      }
       if (groupFilter === 'Todos') return true;
       if (groupFilter === 'Cumpleaños del mes') {
         return m.birthDate && m.birthDate.split('-')[1] === currentMonth;
@@ -1132,6 +1436,7 @@
       
       const age = calculateAge(m.birthDate);
       const classification = getClassification(m.birthDate, m.gender);
+      const aula = getSundaySchoolAula(m);
       const waUrl = getWhatsAppUrl(m.phone);
       const isExpanded = expandedIds.has(m.id);
       const spiritStatus = m.holySpiritBaptism && m.holySpiritBaptism !== 'No especificado' ? m.holySpiritBaptism : '';
@@ -1142,6 +1447,7 @@
             ${avatarHtml}
             <div class="member-name-wrap">
               <div class="member-name">${escapeHtml(m.fullName)}</div>
+              <div class="member-sub-aula">🏫 ${escapeHtml(aula)}</div>
             </div>
             <span class="expand-icon">▼</span>
           </div>
@@ -1149,6 +1455,7 @@
           <div class="card-details">
             <div class="tags-row">
               <span class="member-tag">${escapeHtml(m.category || 'Miembro activo')}</span>
+              <span class="member-tag tag-aula">🏫 ${escapeHtml(aula)}</span>
               <span class="member-tag tag-dept">${escapeHtml(classification)}${age !== null ? ` · ${age} años` : ''}</span>
               ${m.ministry ? `<span class="member-tag tag-ministry">🕊️ ${escapeHtml(m.ministry)}</span>` : ''}
               ${spiritStatus === 'Sí' ? `<span class="member-tag tag-spirit">🔥 Bautizado Esp. Santo</span>` : ''}
@@ -1184,182 +1491,307 @@
   }
 
   /* =========================================================
-     CENTRO DE RESPALDO Y SINCRONIZACIÓN (3 VÍAS SEGURAS)
+     MÓDULO 1: ASISTENCIA DOMINICAL POR AULAS
      ========================================================= */
-  function openBackupModal() {
-    document.getElementById('pasteBackupArea').style.display = 'none';
-    document.getElementById('btnProcessPaste').style.display = 'none';
-    document.getElementById('backupModalBackdrop').style.display = 'flex';
+  function getMostRecentSundayStr() {
+    const d = new Date();
+    const day = d.getDay(); // 0 = Domingo
+    d.setDate(d.getDate() - day);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
   }
 
-  function closeBackupModal() {
-    document.getElementById('backupModalBackdrop').style.display = 'none';
+  function openAttendanceModal() {
+    const dateInput = document.getElementById('attDateInput');
+    if (!dateInput.value) {
+      dateInput.value = getMostRecentSundayStr();
+    }
+    renderAttendanceList();
+    document.getElementById('attendanceModalBackdrop').style.display = 'flex';
   }
 
-  function togglePasteBox() {
-    const area = document.getElementById('pasteBackupArea');
-    const btn = document.getElementById('btnProcessPaste');
-    const isHidden = area.style.display === 'none' || area.style.display === '';
-    area.style.display = isHidden ? 'block' : 'none';
-    btn.style.display = isHidden ? 'block' : 'none';
-    if (isHidden) area.focus();
+  function closeAttendanceModal() {
+    document.getElementById('attendanceModalBackdrop').style.display = 'none';
   }
 
-  async function shareBackupFile() {
-    if (allMembers.length === 0) {
-      alert('Aún no hay miembros registrados para respaldar.');
-      return;
+  function setMemberAttendance(dateStr, memberId, status) {
+    if (!attendanceRecords[dateStr]) {
+      attendanceRecords[dateStr] = {};
     }
-    const dataStr = JSON.stringify(allMembers, null, 2);
-    const date = new Date().toISOString().slice(0, 10);
-    // Usar .txt (text/plain) permite que Android habilite el envío como archivo adjunto en WhatsApp
-    const fileName = `respaldo_iglesia_${date}.txt`;
-
-    try {
-      const file = new File([dataStr], fileName, { type: 'text/plain' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'Respaldo Directorio Iglesia'
-        });
-        showToast('📤 Archivo listo para enviar');
-        return;
-      }
-    } catch (err) {
-      if (err.name === 'AbortError') return;
-    }
-
-    // Respaldo automático: descargar el archivo si el visor local bloquea navigator.share
-    downloadBackupFile();
-  }
-
-  function downloadBackupFile() {
-    if (allMembers.length === 0) {
-      alert('Aún no hay miembros registrados para respaldar.');
-      return;
-    }
-    const dataStr = JSON.stringify(allMembers, null, 2);
-    const date = new Date().toISOString().slice(0, 10);
-    const fileName = `respaldo_iglesia_${date}.txt`;
-
-    try {
-      const blob = new Blob([dataStr], { type: 'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.style.display = 'none';
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 1500);
-      showToast('💾 Guardado en Descargas como ' + fileName);
-    } catch (err) {
-      alert('Este visor bloqueó la descarga. Use "📋 Copiar Código".');
-    }
-  }
-
-  function copyBackupText() {
-    if (allMembers.length === 0) {
-      alert('Aún no hay miembros registrados para respaldar.');
-      return;
-    }
-    const dataStr = JSON.stringify(allMembers);
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(dataStr).then(() => {
-        showToast('📋 Respaldo copiado al portapapeles');
-      }).catch(() => fallbackCopyText(dataStr));
+    if (attendanceRecords[dateStr][memberId] === status) {
+      // Si vuelve a pulsar el mismo botón, desmarca (sin registrar)
+      delete attendanceRecords[dateStr][memberId];
     } else {
-      fallbackCopyText(dataStr);
+      attendanceRecords[dateStr][memberId] = status;
     }
+    saveAttendanceToStorage();
+    renderAttendanceList();
   }
 
-  function fallbackCopyText(text) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.focus();
-    ta.select();
-    try {
-      document.execCommand('copy');
-      showToast('📋 Respaldo copiado al portapapeles');
-    } catch (e) {
-      alert('No se pudo copiar automáticamente.');
-    }
-    document.body.removeChild(ta);
-  }
+  function markAllInView(status) {
+    const dateStr = document.getElementById('attDateInput').value;
+    const aulaFilter = document.getElementById('attAulaSelect').value;
+    if (!dateStr) return;
+    if (!attendanceRecords[dateStr]) attendanceRecords[dateStr] = {};
 
-  function mergeImportedRecords(importedArray) {
-    if (!Array.isArray(importedArray)) throw new Error('Formato inválido');
-    const map = new Map(allMembers.map(m => [m.id, m]));
-    let validCount = 0;
-    importedArray.forEach(item => {
-      if (item && item.fullName) {
-        if (!item.id) item.id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
-        map.set(item.id, item);
-        validCount++;
-      }
+    const eligible = allMembers.filter(m => {
+      const aula = getSundaySchoolAula(m);
+      if (aula === 'No asiste / Cuna') return false;
+      if (aulaFilter !== 'Todas' && aula !== aulaFilter) return false;
+      return true;
     });
-    if (validCount === 0) throw new Error('Sin registros válidos');
 
-    allMembers = Array.from(map.values()).sort((a, b) => a.fullName.localeCompare(b.fullName));
+    eligible.forEach(m => {
+      attendanceRecords[dateStr][m.id] = status;
+    });
+    saveAttendanceToStorage();
+    renderAttendanceList();
+    showToast(`✅ ${eligible.length} marcados como presentes`);
+  }
+
+  function quickAddVisitor() {
+    const visitorName = prompt('Nombre y apellidos de la visita del domingo:');
+    if (!visitorName || !visitorName.trim()) return;
+    const aulaFilter = document.getElementById('attAulaSelect').value;
+    const dateStr = document.getElementById('attDateInput').value;
+
+    const newId = Date.now().toString();
+    const visitorMember = {
+      id: newId,
+      fullName: visitorName.trim(),
+      gender: '',
+      birthDate: '',
+      sundaySchoolClass: aulaFilter !== 'Todas' ? aulaFilter : 'Adultos y Jóvenes (16+)',
+      maritalStatus: '',
+      category: 'Visita',
+      baptismDate: '',
+      holySpiritBaptism: 'No especificado',
+      ministry: '',
+      phone: '',
+      address: '',
+      notes: `Visita registrada en Escuela Dominical el ${dateStr}`,
+      photo: '',
+      updatedAt: new Date().toISOString()
+    };
+
+    allMembers.push(visitorMember);
+    allMembers.sort((a, b) => a.fullName.localeCompare(b.fullName));
     saveToLocalStorage();
-    renderMembers();
-    checkBirthdays();
-
     if (db) {
       try {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        allMembers.forEach(item => store.put(item));
-      } catch (err) {
-        console.warn(err);
-      }
+        tx.objectStore(STORE_NAME).put(visitorMember);
+      } catch (e) {}
     }
-    return validCount;
+
+    if (!attendanceRecords[dateStr]) attendanceRecords[dateStr] = {};
+    attendanceRecords[dateStr][newId] = 'present';
+    saveAttendanceToStorage();
+
+    renderMembers();
+    renderAttendanceList();
+    showToast('✅ Visita añadida y marcada presente');
   }
 
-  function importBackupFile(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        const imported = JSON.parse(e.target.result);
-        const count = mergeImportedRecords(imported);
-        closeBackupModal();
-        showToast(`✅ ${count} registros restaurados`);
-      } catch (err) {
-        alert('El archivo seleccionado no es un respaldo válido.');
-      }
-      event.target.value = '';
-    };
-    reader.readAsText(file);
-  }
+  function renderAttendanceList() {
+    const dateStr = document.getElementById('attDateInput').value;
+    const aulaFilter = document.getElementById('attAulaSelect').value;
+    const dayMap = attendanceRecords[dateStr] || {};
 
-  function importBackupFromText() {
-    const raw = document.getElementById('pasteBackupArea').value.trim();
-    if (!raw) {
-      alert('Pegue primero el texto del respaldo en el recuadro.');
+    const students = allMembers.filter(m => {
+      const aula = getSundaySchoolAula(m);
+      if (aula === 'No asiste / Cuna') return false;
+      if (aulaFilter !== 'Todas' && aula !== aulaFilter) return false;
+      return true;
+    });
+
+    let presentCount = 0;
+    let absentCount = 0;
+    students.forEach(m => {
+      if (dayMap[m.id] === 'present') presentCount++;
+      else if (dayMap[m.id] === 'absent') absentCount++;
+    });
+
+    const pct = students.length > 0 ? Math.round((presentCount / students.length) * 100) : 0;
+    document.getElementById('attSummaryBar').innerHTML = `
+      <span>Matrícula: ${students.length}</span>
+      <span style="color:#15803d;">✅ Presentes: ${presentCount} (${pct}%)</span>
+      <span style="color:#b91c1c;">❌ Ausentes: ${absentCount}</span>
+    `;
+
+    // Preparar texto de parte dominical
+    lastSundayPlainText =
+`PARTE DE ESCUELA DOMINICAL - ${formatDate(dateStr)}
+Aula: ${aulaFilter}
+Matrícula: ${students.length} | Presentes: ${presentCount} (${pct}%) | Ausentes: ${absentCount}
+
+AUSENTES DEL DÍA:
+${students.filter(m => dayMap[m.id] === 'absent').map(m => `- ${m.fullName} (${getSundaySchoolAula(m)})`).join('\n') || '- Ninguno marcado como ausente'}`;
+
+    const container = document.getElementById('attendanceListContainer');
+    if (students.length === 0) {
+      container.innerHTML = `<div class="empty-state"><p>No hay alumnos asignados a esta aula.</p></div>`;
       return;
     }
-    try {
-      const imported = JSON.parse(raw);
-      const count = mergeImportedRecords(imported);
-      document.getElementById('pasteBackupArea').value = '';
-      closeBackupModal();
-      showToast(`✅ ${count} registros restaurados`);
-    } catch (err) {
-      alert('El texto pegado no tiene un formato de respaldo válido.');
+
+    container.innerHTML = students.map(m => {
+      const status = dayMap[m.id] || '';
+      const aula = getSundaySchoolAula(m);
+      const rowClass = status === 'present' ? 'present' : (status === 'absent' ? 'absent' : '');
+      return `
+        <div class="att-list-item ${rowClass}">
+          <div class="att-person-info">
+            <div class="att-person-name">${escapeHtml(m.fullName)}</div>
+            <div class="att-person-sub">🏫 ${escapeHtml(aula)} · ${escapeHtml(m.category || 'Miembro')}</div>
+          </div>
+          <div class="att-toggle-group">
+            <button type="button" class="btn-att-state ${status === 'present' ? 'active-present' : ''}" onclick="setMemberAttendance('${dateStr}', '${m.id}', 'present')">✅ Presente</button>
+            <button type="button" class="btn-att-state ${status === 'absent' ? 'active-absent' : ''}" onclick="setMemberAttendance('${dateStr}', '${m.id}', 'absent')">❌ Ausente</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function saveAttendanceAndClose() {
+    saveAttendanceToStorage();
+    closeAttendanceModal();
+    showToast('✅ Asistencia dominical guardada');
+  }
+
+  function copySundayReport() {
+    if (!lastSundayPlainText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastSundayPlainText).then(() => showToast('📋 Parte del domingo copiado'));
+    } else {
+      fallbackCopyText(lastSundayPlainText);
     }
   }
 
   /* =========================================================
-     MÓDULO DE ESTADÍSTICAS COMPLETAS
+     MÓDULO 2: SEGUIMIENTO Y VISITACIÓN (1RA VS 2+ AUSENCIAS)
+     ========================================================= */
+  function getConsecutiveAbsences(memberId) {
+    // Ordenar las fechas registradas de más reciente a más antigua
+    const sortedDates = Object.keys(attendanceRecords).sort((a, b) => b.localeCompare(a));
+    let streak = 0;
+    let lastAbsentDate = '';
+
+    for (const d of sortedDates) {
+      const status = attendanceRecords[d][memberId];
+      if (status === 'absent') {
+        streak++;
+        if (!lastAbsentDate) lastAbsentDate = d;
+      } else if (status === 'present') {
+        break; // Se rompe la racha de ausencias al encontrar una asistencia
+      }
+      // Si el alumno no fue marcado ese domingo (sin dato), se continúa revisando domingos anteriores
+    }
+    return { streak, lastAbsentDate };
+  }
+
+  function openFollowupModal() {
+    switchFollowupTab('visit');
+    document.getElementById('followupModalBackdrop').style.display = 'flex';
+  }
+
+  function closeFollowupModal() {
+    document.getElementById('followupModalBackdrop').style.display = 'none';
+  }
+
+  function switchFollowupTab(tab) {
+    currentFollowupTab = tab;
+    document.getElementById('tabVisit2Plus').classList.toggle('active', tab === 'visit');
+    document.getElementById('tabFirstAbs').classList.toggle('active', tab === 'first');
+    renderFollowupList();
+  }
+
+  function renderFollowupList() {
+    const visitList = [];
+    const firstAbsList = [];
+
+    allMembers.forEach(m => {
+      const { streak, lastAbsentDate } = getConsecutiveAbsences(m.id);
+      if (streak >= 2) {
+        visitList.push({ member: m, streak, lastAbsentDate });
+      } else if (streak === 1) {
+        firstAbsList.push({ member: m, streak, lastAbsentDate });
+      }
+    });
+
+    // Ordenar visitación de mayor número de ausencias seguidas a menor
+    visitList.sort((a, b) => b.streak - a.streak);
+
+    // Texto copiable de lista de visitación
+    lastVisitationPlainText =
+`LISTA DE VISITACIÓN PASTORAL (${new Date().toLocaleDateString()})
+Miembros con 2 o más ausencias seguidas a Escuela Dominical:
+
+${visitList.map((item, idx) => `${idx + 1}. ${item.member.fullName} (${item.streak} ausencias) - Aula: ${getSundaySchoolAula(item.member)}
+   Dir: ${item.member.address || 'Sin dirección'} | Tel: ${item.member.phone || 'Sin teléfono'}`).join('\n\n') || 'No hay hermanos pendientes de visitación urgente.'}`;
+
+    const container = document.getElementById('followupListContainer');
+    const targetList = currentFollowupTab === 'visit' ? visitList : firstAbsList;
+
+    if (targetList.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>${currentFollowupTab === 'visit'
+            ? '🎉 No hay alumnos con 2 o más ausencias seguidas pendientes de visitación.'
+            : '🎉 No hay alumnos con 1 sola ausencia reciente.'}</p>
+          <p style="font-size:0.82rem;">Las alertas se calculan automáticamente al pasar asistencia los domingos.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = targetList.map(item => {
+      const m = item.member;
+      const aula = getSundaySchoolAula(m);
+      const firstName = m.fullName.split(' ')[0];
+      const isUrgent = item.streak >= 2;
+
+      const waMsg = isUrgent
+        ? `Hola ${firstName}, bendiciones. Te hemos extrañado estos últimos domingos en la Escuela Dominical (${aula}). Queríamos saber cómo estás y si necesitas oración o alguna visita pastoral.`
+        : `Hola ${firstName}, bendiciones. Te extrañamos este domingo en la clase de ${aula} de la Escuela Dominical. Esperamos que todo esté bien contigo y tu familia. ¡Un abrazo!`;
+
+      const waUrl = getWhatsAppUrl(m.phone, waMsg);
+
+      return `
+        <div class="followup-card ${isUrgent ? 'urgent' : 'first-abs'}">
+          <div class="followup-header">
+            <div>
+              <div style="font-weight:700; color:var(--primary); font-size:0.98rem;">${escapeHtml(m.fullName)}</div>
+              <div style="font-size:0.78rem; color:var(--muted);">🏫 ${escapeHtml(aula)} · Última ausencia: ${formatDate(item.lastAbsentDate)}</div>
+            </div>
+            <span class="followup-badge ${isUrgent ? 'badge-urgent' : 'badge-warn'}">
+              ${isUrgent ? `🚨 ${item.streak} ausencias seguidas` : '⚠️ 1 ausencia'}
+            </span>
+          </div>
+          ${m.address ? `<div class="member-meta">📍 ${escapeHtml(m.address)}</div>` : ''}
+          ${m.phone ? `<div class="member-meta">📞 ${escapeHtml(m.phone)}</div>` : '<div class="member-meta" style="color:#9ca3af;">📞 Sin teléfono registrado</div>'}
+          <div class="card-actions" style="margin-top:8px;">
+            ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-sm btn-wa">💬 Enviar Mensaje WhatsApp</a>` : ''}
+            ${m.phone ? `<a href="tel:${m.phone}" class="btn-sm btn-call">📞 Llamar</a>` : ''}
+            <button type="button" class="btn-sm btn-edit" onclick='closeFollowupModal(); editById("${m.id}")'>✏️ Ver Ficha</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function copyVisitationList() {
+    if (!lastVisitationPlainText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastVisitationPlainText).then(() => showToast('📋 Lista de visitación copiada'));
+    } else {
+      fallbackCopyText(lastVisitationPlainText);
+    }
+  }
+
+  /* =========================================================
+     MÓDULO 3: ESTADÍSTICAS (ESCUELA DOMINICAL + CONGREGACIÓN)
      ========================================================= */
   function renderBar(label, count, total, colorClass = '') {
     const pct = total > 0 ? Math.round((count / total) * 100) : 0;
@@ -1375,12 +1807,183 @@
       </div>`;
   }
 
-  function openStatsModal() {
+  function openStatsModal(defaultTab = 'ed') {
+    renderStatsView(defaultTab);
+    document.getElementById('statsModalBackdrop').style.display = 'flex';
+  }
+
+  function closeStatsModal() {
+    document.getElementById('statsModalBackdrop').style.display = 'none';
+  }
+
+  function renderStatsView(tab) {
+    document.getElementById('tabStatsED').classList.toggle('active', tab === 'ed');
+    document.getElementById('tabStatsGen').classList.toggle('active', tab === 'gen');
+
+    if (tab === 'ed') {
+      renderSundaySchoolStats();
+    } else {
+      renderGeneralCongregationStats();
+    }
+  }
+
+  function renderSundaySchoolStats() {
+    const container = document.getElementById('statsContent');
+    const allDates = Object.keys(attendanceRecords).sort((a, b) => b.localeCompare(a));
+
+    // Distribución de matrícula actual por aulas
+    const aulas = ['Párvulos (2-6)', 'Primarios (7-10)', 'Juveniles (11-15)', 'Adultos y Jóvenes (16+)'];
+    const matriculaByAula = {};
+    aulas.forEach(a => matriculaByAula[a] = 0);
+    let totalMatricula = 0;
+
+    allMembers.forEach(m => {
+      const a = getSundaySchoolAula(m);
+      if (matriculaByAula.hasOwnProperty(a)) {
+        matriculaByAula[a]++;
+        totalMatricula++;
+      }
+    });
+
+    if (allDates.length === 0) {
+      container.innerHTML = `
+        <div class="stats-section">
+          <h3>🏫 Matrícula Actual por Aulas (${totalMatricula} alumnos)</h3>
+          ${aulas.map(a => renderBar(a, matriculaByAula[a], totalMatricula, 'success')).join('')}
+        </div>
+        <div class="empty-state">
+          <p>Aún no hay domingos registrados en el pase de asistencia.</p>
+          <p style="font-size:0.82rem;">Use <strong>"📋 Asistencia Dominical"</strong> para comenzar a registrar los domingos y ver promedios semanales, mensuales y anuales.</p>
+        </div>`;
+      lastStatsPlainText = `MATRÍCULA ESCUELA DOMINICAL: ${totalMatricula} alumnos.`;
+      return;
+    }
+
+    const now = new Date();
+    const currentYear = String(now.getFullYear());
+    const currentMonthPrefix = `${currentYear}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+
+    // 1. Último domingo (semanal)
+    const lastSunday = allDates[0];
+    const lastMap = attendanceRecords[lastSunday] || {};
+    const lastPresent = Object.values(lastMap).filter(v => v === 'present').length;
+    const lastAbsent = Object.values(lastMap).filter(v => v === 'absent').length;
+    const lastTotalMarked = lastPresent + lastAbsent;
+    const lastPct = lastTotalMarked > 0 ? Math.round((lastPresent / lastTotalMarked) * 100) : 0;
+
+    // 2. Resumen del mes actual
+    const monthDates = allDates.filter(d => d.startsWith(currentMonthPrefix));
+    let monthPresentSum = 0;
+    let monthTotalSum = 0;
+    monthDates.forEach(d => {
+      const vals = Object.values(attendanceRecords[d] || {});
+      monthPresentSum += vals.filter(v => v === 'present').length;
+      monthTotalSum += vals.filter(v => v === 'present' || v === 'absent').length;
+    });
+    const monthAvgPresent = monthDates.length > 0 ? (monthPresentSum / monthDates.length).toFixed(1) : '0';
+    const monthPct = monthTotalSum > 0 ? Math.round((monthPresentSum / monthTotalSum) * 100) : 0;
+
+    // 3. Resumen del año actual y desglose por los 12 meses
+    const yearDates = allDates.filter(d => d.startsWith(currentYear));
+    let yearPresentSum = 0;
+    let yearTotalSum = 0;
+    const monthlyAvgArr = new Array(12).fill(null);
+    const monthlySum = new Array(12).fill(0);
+    const monthlySundays = new Array(12).fill(0);
+
+    yearDates.forEach(d => {
+      const mIdx = parseInt(d.split('-')[1], 10) - 1;
+      const vals = Object.values(attendanceRecords[d] || {});
+      const p = vals.filter(v => v === 'present').length;
+      const t = vals.filter(v => v === 'present' || v === 'absent').length;
+      yearPresentSum += p;
+      yearTotalSum += t;
+      if (mIdx >= 0 && mIdx < 12) {
+        monthlySum[mIdx] += p;
+        monthlySundays[mIdx]++;
+      }
+    });
+
+    for (let i = 0; i < 12; i++) {
+      if (monthlySundays[i] > 0) {
+        monthlyAvgArr[i] = Math.round(monthlySum[i] / monthlySundays[i]);
+      }
+    }
+
+    const yearAvgPresent = yearDates.length > 0 ? (yearPresentSum / yearDates.length).toFixed(1) : '0';
+    const yearPct = yearTotalSum > 0 ? Math.round((yearPresentSum / yearTotalSum) * 100) : 0;
+
+    // 4. Desglose del último domingo por aula
+    const lastSundayByAulaHtml = aulas.map(aulaName => {
+      const classMembers = allMembers.filter(m => getSundaySchoolAula(m) === aulaName);
+      let p = 0;
+      classMembers.forEach(m => { if (lastMap[m.id] === 'present') p++; });
+      return renderBar(`${aulaName} (Matrícula: ${classMembers.length})`, p, classMembers.length, 'success');
+    }).join('');
+
+    const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+    container.innerHTML = `
+      <div class="stats-kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-value">${lastPresent} <span style="font-size:0.9rem;color:#059669;">(${lastPct}%)</span></div>
+          <div class="kpi-label">Último Domingo (${formatDate(lastSunday)})</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${monthAvgPresent} <span style="font-size:0.9rem;color:#1e3a8a;">(${monthPct}%)</span></div>
+          <div class="kpi-label">Promedio Mes (${monthDates.length} dom.)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${yearAvgPresent} <span style="font-size:0.9rem;color:#d97706;">(${yearPct}%)</span></div>
+          <div class="kpi-label">Promedio Año ${currentYear} (${yearDates.length} dom.)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${totalMatricula}</div>
+          <div class="kpi-label">Matrícula Total Activa</div>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3>📅 Semanal: Asistencia por Aula (${formatDate(lastSunday)})</h3>
+        ${lastSundayByAulaHtml}
+      </div>
+
+      <div class="stats-section">
+        <h3>🗓️ Anual ${currentYear}: Promedio de Asistencia por Mes</h3>
+        <div class="months-grid">
+          ${monthNames.map((mn, i) => `
+            <div class="month-cell">
+              ${mn}
+              <strong>${monthlyAvgArr[i] !== null ? monthlyAvgArr[i] : '-'}</strong>
+              <span style="font-size:0.68rem; color:#6b7280;">${monthlySundays[i] > 0 ? monthlySundays[i] + ' dom.' : ''}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3>🕒 Historial de Últimos Domingos Registrados</h3>
+        ${allDates.slice(0, 6).map(d => {
+          const vals = Object.values(attendanceRecords[d] || {});
+          const p = vals.filter(v => v === 'present').length;
+          const t = vals.filter(v => v === 'present' || v === 'absent').length;
+          return renderBar(`Domingo ${formatDate(d)}`, p, t, '');
+        }).join('')}
+      </div>
+    `;
+
+    lastStatsPlainText =
+`ESTADÍSTICA DE ESCUELA DOMINICAL
+- Último domingo (${formatDate(lastSunday)}): ${lastPresent} presentes (${lastPct}%)
+- Promedio mensual (${monthDates.length} domingos): ${monthAvgPresent} alumnos (${monthPct}%)
+- Promedio anual ${currentYear} (${yearDates.length} domingos): ${yearAvgPresent} alumnos (${yearPct}%)
+- Matrícula total: ${totalMatricula} alumnos`;
+  }
+
+  function renderGeneralCongregationStats() {
     const total = allMembers.length;
     const container = document.getElementById('statsContent');
     if (total === 0) {
       container.innerHTML = `<div class="empty-state"><p>Aún no hay miembros registrados para generar estadísticas.</p></div>`;
-      document.getElementById('statsModalBackdrop').style.display = 'flex';
       return;
     }
 
@@ -1448,7 +2051,7 @@
       }
     });
 
-    let html = `
+    container.innerHTML = `
       <div class="stats-kpi-grid">
         <div class="kpi-box">
           <div class="kpi-value">${total}</div>
@@ -1513,8 +2116,6 @@
       </div>
     `;
 
-    container.innerHTML = html;
-
     lastStatsPlainText =
 `ESTADÍSTICAS DE LA CONGREGACIÓN (${new Date().toLocaleDateString()})
 Total registrados: ${total} | Edad promedio: ${avgAge} años
@@ -1525,32 +2126,224 @@ DEPARTAMENTOS:
 ${Object.entries(deptCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
 
 MEMBRESÍA:
-${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
-
-MINISTERIOS:
-${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
-- Sin ministerio asignado: ${sinMinisterio}`;
-
-    document.getElementById('statsModalBackdrop').style.display = 'flex';
-  }
-
-  function closeStatsModal() {
-    document.getElementById('statsModalBackdrop').style.display = 'none';
+${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}`;
   }
 
   function copyStatsReport() {
     if (!lastStatsPlainText) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(lastStatsPlainText).then(() => {
-        showToast('📋 Informe estadístico copiado');
-      });
+      navigator.clipboard.writeText(lastStatsPlainText).then(() => showToast('📋 Informe estadístico copiado'));
     } else {
       fallbackCopyText(lastStatsPlainText);
     }
   }
 
   /* =========================================================
-     GENERADOR NATIVO DE ARCHIVO .XLSX REAL (OPENXML SIN INTERNET)
+     MÓDULO 4: RESPALDO Y SINCRONIZACIÓN (MIEMBROS + ASISTENCIA)
+     ========================================================= */
+  function openBackupModal() {
+    document.getElementById('pasteBackupArea').style.display = 'none';
+    document.getElementById('btnProcessPaste').style.display = 'none';
+    document.getElementById('backupModalBackdrop').style.display = 'flex';
+  }
+
+  function closeBackupModal() {
+    document.getElementById('backupModalBackdrop').style.display = 'none';
+  }
+
+  function togglePasteBox() {
+    const area = document.getElementById('pasteBackupArea');
+    const btn = document.getElementById('btnProcessPaste');
+    const isHidden = area.style.display === 'none' || area.style.display === '';
+    area.style.display = isHidden ? 'block' : 'none';
+    btn.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) area.focus();
+  }
+
+  function buildFullBackupPayload() {
+    return JSON.stringify({
+      version: 9,
+      exportedAt: new Date().toISOString(),
+      members: allMembers,
+      attendance: attendanceRecords
+    }, null, 2);
+  }
+
+  async function shareBackupFile() {
+    if (allMembers.length === 0 && Object.keys(attendanceRecords).length === 0) {
+      alert('Aún no hay datos registrados para respaldar.');
+      return;
+    }
+    const dataStr = buildFullBackupPayload();
+    const date = new Date().toISOString().slice(0, 10);
+    const fileName = `respaldo_iglesia_${date}.txt`;
+
+    try {
+      const file = new File([dataStr], fileName, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Respaldo Directorio y Escuela Dominical'
+        });
+        showToast('📤 Archivo listo para enviar');
+        return;
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+    downloadBackupFile();
+  }
+
+  function downloadBackupFile() {
+    if (allMembers.length === 0 && Object.keys(attendanceRecords).length === 0) {
+      alert('Aún no hay datos registrados para respaldar.');
+      return;
+    }
+    const dataStr = buildFullBackupPayload();
+    const date = new Date().toISOString().slice(0, 10);
+    const fileName = `respaldo_iglesia_${date}.txt`;
+
+    try {
+      const blob = new Blob([dataStr], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+      showToast('💾 Guardado en Descargas como ' + fileName);
+    } catch (err) {
+      alert('Este visor bloqueó la descarga. Use "📋 Copiar Código".');
+    }
+  }
+
+  function copyBackupText() {
+    const dataStr = JSON.stringify({
+      version: 9,
+      members: allMembers,
+      attendance: attendanceRecords
+    });
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(dataStr).then(() => showToast('📋 Respaldo copiado al portapapeles'))
+        .catch(() => fallbackCopyText(dataStr));
+    } else {
+      fallbackCopyText(dataStr);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('📋 Copiado al portapapeles');
+    } catch (e) {
+      alert('No se pudo copiar automáticamente.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function mergeImportedPayload(parsedData) {
+    // Soporta tanto el formato anterior (array directo de miembros) como el formato v9 ({ members, attendance })
+    let importedMembers = [];
+    let importedAttendance = {};
+
+    if (Array.isArray(parsedData)) {
+      importedMembers = parsedData;
+    } else if (parsedData && typeof parsedData === 'object') {
+      if (Array.isArray(parsedData.members)) importedMembers = parsedData.members;
+      if (parsedData.attendance && typeof parsedData.attendance === 'object') importedAttendance = parsedData.attendance;
+    } else {
+      throw new Error('Formato inválido');
+    }
+
+    const map = new Map(allMembers.map(m => [m.id, m]));
+    let validMembersCount = 0;
+    importedMembers.forEach(item => {
+      if (item && item.fullName) {
+        if (!item.id) item.id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
+        map.set(item.id, item);
+        validMembersCount++;
+      }
+    });
+
+    // Fusionar asistencias por fecha y alumno
+    let mergedDatesCount = 0;
+    Object.entries(importedAttendance).forEach(([dateKey, dayObj]) => {
+      if (dayObj && typeof dayObj === 'object') {
+        if (!attendanceRecords[dateKey]) attendanceRecords[dateKey] = {};
+        Object.assign(attendanceRecords[dateKey], dayObj);
+        mergedDatesCount++;
+      }
+    });
+
+    if (validMembersCount === 0 && mergedDatesCount === 0) {
+      throw new Error('Sin registros válidos');
+    }
+
+    allMembers = Array.from(map.values()).sort((a, b) => a.fullName.localeCompare(b.fullName));
+    saveToLocalStorage();
+    saveAttendanceToStorage();
+    renderMembers();
+    checkBirthdays();
+
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        allMembers.forEach(item => store.put(item));
+      } catch (err) {}
+    }
+    return { validMembersCount, mergedDatesCount };
+  }
+
+  function importBackupFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        const res = mergeImportedPayload(parsed);
+        closeBackupModal();
+        showToast(`✅ Restaurados: ${res.validMembersCount} miembros y ${res.mergedDatesCount} domingos`);
+      } catch (err) {
+        alert('El archivo seleccionado no es un respaldo válido.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function importBackupFromText() {
+    const raw = document.getElementById('pasteBackupArea').value.trim();
+    if (!raw) {
+      alert('Pegue primero el código del respaldo.');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      const res = mergeImportedPayload(parsed);
+      document.getElementById('pasteBackupArea').value = '';
+      closeBackupModal();
+      showToast(`✅ Restaurados: ${res.validMembersCount} miembros y ${res.mergedDatesCount} domingos`);
+    } catch (err) {
+      alert('El código pegado no tiene un formato válido.');
+    }
+  }
+
+  /* =========================================================
+     MÓDULO 5: EXPORTACIÓN EXCEL .XLSX (2 HOJAS: MIEMBROS + ASISTENCIA)
      ========================================================= */
   function xmlEscape(str) {
     return String(str || '')
@@ -1616,14 +2409,7 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
       view.setUint16(28, 0, true);
       localHeader.set(nameBytes, 30);
 
-      fileEntries.push({
-        nameBytes,
-        dataBytes,
-        crc,
-        localHeader,
-        offset
-      });
-
+      fileEntries.push({ nameBytes, dataBytes, crc, localHeader, offset });
       offset += localHeader.length + dataBytes.length;
     }
 
@@ -1668,12 +2454,8 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
     endView.setUint16(20, 0, true);
 
     const allParts = [];
-    for (const entry of fileEntries) {
-      allParts.push(entry.localHeader, entry.dataBytes);
-    }
-    for (const cd of centralDirParts) {
-      allParts.push(cd);
-    }
+    for (const entry of fileEntries) allParts.push(entry.localHeader, entry.dataBytes);
+    for (const cd of centralDirParts) allParts.push(cd);
     allParts.push(endRecord);
 
     return new Blob(allParts, {
@@ -1681,50 +2463,8 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
     });
   }
 
-  async function exportXLSX() {
-    if (allMembers.length === 0) {
-      alert('Aún no hay miembros registrados para exportar.');
-      return;
-    }
-
-    const headers = [
-      'Nombre y Apellidos',
-      'Sexo',
-      'Edad',
-      'Grupo / Clasificación',
-      'Estado Civil',
-      'Categoría',
-      'Ministerio',
-      'Fecha de Nacimiento',
-      'Fecha de Bautismo en Agua',
-      'Bautismo en Espíritu Santo',
-      'Teléfono',
-      'Dirección',
-      'Notas Pastorales'
-    ];
-
-    const rowsData = [headers];
-    allMembers.forEach(m => {
-      const age = calculateAge(m.birthDate);
-      const group = getClassification(m.birthDate, m.gender);
-      rowsData.push([
-        m.fullName || '',
-        m.gender || '',
-        age !== null ? age : '',
-        group,
-        m.maritalStatus || '',
-        m.category || '',
-        m.ministry || '',
-        m.birthDate || '',
-        m.baptismDate || '',
-        m.holySpiritBaptism || 'No especificado',
-        m.phone || '',
-        m.address || '',
-        m.notes || ''
-      ]);
-    });
-
-    let sheetRowsXml = '';
+  function buildSheetRowsXml(rowsData) {
+    let xml = '';
     rowsData.forEach((row, rIdx) => {
       const rowNum = rIdx + 1;
       const isHeader = rIdx === 0;
@@ -1738,7 +2478,78 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
           cellsXml += `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${xmlEscape(val)}</t></is></c>`;
         }
       });
-      sheetRowsXml += `<row r="${rowNum}">${cellsXml}</row>`;
+      xml += `<row r="${rowNum}">${cellsXml}</row>`;
+    });
+    return xml;
+  }
+
+  async function exportXLSX() {
+    if (allMembers.length === 0) {
+      alert('Aún no hay miembros registrados para exportar.');
+      return;
+    }
+
+    // Hoja 1: Directorio de Miembros
+    const headers1 = [
+      'Nombre y Apellidos',
+      'Sexo',
+      'Edad',
+      'Departamento',
+      'Aula Escuela Dominical',
+      'Estado Civil',
+      'Categoría',
+      'Ministerio',
+      'Fecha Nacimiento',
+      'Bautismo Agua',
+      'Bautismo Esp. Santo',
+      'Ausencias Seguidas',
+      'Teléfono',
+      'Dirección',
+      'Notas Pastorales'
+    ];
+
+    const rows1 = [headers1];
+    allMembers.forEach(m => {
+      const age = calculateAge(m.birthDate);
+      const group = getClassification(m.birthDate, m.gender);
+      const aula = getSundaySchoolAula(m);
+      const { streak } = getConsecutiveAbsences(m.id);
+      rows1.push([
+        m.fullName || '',
+        m.gender || '',
+        age !== null ? age : '',
+        group,
+        aula,
+        m.maritalStatus || '',
+        m.category || '',
+        m.ministry || '',
+        m.birthDate || '',
+        m.baptismDate || '',
+        m.holySpiritBaptism || 'No especificado',
+        streak,
+        m.phone || '',
+        m.address || '',
+        m.notes || ''
+      ]);
+    });
+
+    // Hoja 2: Registro de Asistencia Dominical
+    const sortedDates = Object.keys(attendanceRecords).sort();
+    const headers2 = ['Alumno', 'Aula Escuela Dominical', ...sortedDates, 'Total Presentes', 'Total Ausentes'];
+    const rows2 = [headers2];
+
+    allMembers.forEach(m => {
+      const aula = getSundaySchoolAula(m);
+      if (aula === 'No asiste / Cuna') return;
+      let pCount = 0;
+      let aCount = 0;
+      const dateCells = sortedDates.map(d => {
+        const st = (attendanceRecords[d] || {})[m.id];
+        if (st === 'present') { pCount++; return 'P'; }
+        if (st === 'absent') { aCount++; return 'A'; }
+        return '-';
+      });
+      rows2.push([m.fullName, aula, ...dateCells, pCount, aCount]);
     });
 
     const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1747,6 +2558,7 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>`;
 
@@ -1758,14 +2570,16 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
     const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="Miembros" sheetId="1" r:id="rId1"/>
+    <sheet name="Directorio" sheetId="1" r:id="rId1"/>
+    <sheet name="Asistencia_ED" sheetId="2" r:id="rId2"/>
   </sheets>
 </workbook>`;
 
     const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`;
 
     const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1795,17 +2609,23 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <cols>
     <col min="1" max="1" width="28" customWidth="1"/>
-    <col min="2" max="2" width="12" customWidth="1"/>
-    <col min="3" max="3" width="8" customWidth="1"/>
-    <col min="4" max="4" width="20" customWidth="1"/>
-    <col min="5" max="5" width="16" customWidth="1"/>
-    <col min="6" max="6" width="18" customWidth="1"/>
-    <col min="7" max="7" width="22" customWidth="1"/>
-    <col min="8" max="10" width="20" customWidth="1"/>
-    <col min="11" max="11" width="16" customWidth="1"/>
-    <col min="12" max="13" width="32" customWidth="1"/>
+    <col min="2" max="3" width="12" customWidth="1"/>
+    <col min="4" max="5" width="24" customWidth="1"/>
+    <col min="6" max="8" width="18" customWidth="1"/>
+    <col min="9" max="12" width="16" customWidth="1"/>
+    <col min="13" max="13" width="16" customWidth="1"/>
+    <col min="14" max="15" width="32" customWidth="1"/>
   </cols>
-  <sheetData>${sheetRowsXml}</sheetData>
+  <sheetData>${buildSheetRowsXml(rows1)}</sheetData>
+</worksheet>`;
+
+    const sheet2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="28" customWidth="1"/>
+    <col min="2" max="2" width="24" customWidth="1"/>
+  </cols>
+  <sheetData>${buildSheetRowsXml(rows2)}</sheetData>
 </worksheet>`;
 
     const zipBlob = createZipBlob([
@@ -1814,11 +2634,12 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
       { name: 'xl/workbook.xml', content: workbookXml },
       { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
       { name: 'xl/styles.xml', content: stylesXml },
-      { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml }
+      { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml },
+      { name: 'xl/worksheets/sheet2.xml', content: sheet2Xml }
     ]);
 
     const date = new Date().toISOString().slice(0, 10);
-    const fileName = `directorio_iglesia_${date}.xlsx`;
+    const fileName = `directorio_y_asistencia_${date}.xlsx`;
 
     try {
       const file = new File([zipBlob], fileName, {
@@ -1827,7 +2648,7 @@ ${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
           files: [file],
-          title: 'Directorio Iglesia Excel'
+          title: 'Directorio y Asistencia Excel'
         });
         showToast('📊 Excel compartido / guardado');
         return;

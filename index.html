@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Directorio Pastoral - Base de Datos de Miembros (v8)</title>
+<style>
+  :root {
+    --primary: #1e3a5f;
+    --primary-light: #2b5284;
+    --accent: #d97706;
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --danger: #dc2626;
+    --success: #059669;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding-bottom: 90px; }
+  
+  header {
+    background: var(--primary);
+    color: white;
+    padding: 14px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  h1 { font-size: 1.15rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .badge-count { background: rgba(255,255,255,0.2); padding: 2px 9px; border-radius: 12px; font-size: 0.85rem; }
+  
+  .search-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .search-bar input {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.92rem;
+    outline: none;
+  }
+  .filter-row {
+    display: flex;
+    gap: 8px;
+  }
+  .filter-select {
+    flex: 1;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.85rem;
+    background: white;
+    color: var(--text);
+  }
+
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px 4px;
+    overflow-x: auto;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .btn-tool {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--primary);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-tool:active { background: #eef2f6; }
+  .btn-stats { color: #7c2d12; border-color: #fed7aa; background: #fff7ed; }
+  .btn-excel { color: #166534; border-color: #bbf7d0; background: #f0fdf4; }
+  .btn-backup { color: #1e40af; border-color: #bfdbfe; background: #eff6ff; }
+
+  .container { padding: 12px 16px; max-width: 720px; margin: 0 auto; }
+
+  .birthday-banner {
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
+    display: none;
+  }
+
+  /* Tarjeta compacta en pantalla principal */
+  .member-card {
+    background: var(--card);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .card-header-compact {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-header-compact:active {
+    background: #f9fafb;
+  }
+  .avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #dbeafe;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1.15rem;
+    flex-shrink: 0;
+    border: 2px solid var(--primary);
+  }
+  .member-name-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .member-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    word-break: break-word;
+  }
+  .expand-icon {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: transform 0.2s ease;
+    padding-left: 8px;
+  }
+  .member-card.expanded .expand-icon {
+    transform: rotate(180deg);
+  }
+
+  /* Panel desplegable con el resto de los datos */
+  .card-details {
+    display: none;
+    padding: 0 14px 14px 14px;
+    border-top: 1px solid var(--border);
+    background: #fcfcfd;
+  }
+  .member-card.expanded .card-details {
+    display: block;
+    padding-top: 12px;
+  }
+
+  .tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .member-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 600;
+  }
+  .tag-dept {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .tag-ministry {
+    background: #f3e8ff;
+    color: #6b21a8;
+  }
+  .tag-spirit {
+    background: #fce7f3;
+    color: #9d174d;
+  }
+  .member-meta { font-size: 0.86rem; color: #374151; margin-bottom: 4px; word-break: break-word; }
+  .member-notes {
+    background: #fffbeb;
+    border-left: 3px solid var(--accent);
+    padding: 7px 10px;
+    font-size: 0.85rem;
+    color: #374151;
+    margin-top: 8px;
+    border-radius: 0 6px 6px 0;
+    white-space: pre-wrap;
+  }
+  .card-actions {
+    display: flex;
+    gap: 7px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .btn-sm {
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    text-decoration: none;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-call { background: #e0f2fe; color: #0369a1; }
+  .btn-wa { background: #dcfce7; color: #15803d; }
+  .btn-edit { background: #e0e7ff; color: #3730a3; }
+  .btn-del { background: #fee2e2; color: #991b1b; }
+
+  .fab {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 20px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+    cursor: pointer;
+    z-index: 90;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal {
+    background: white;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .modal h2 { font-size: 1.15rem; color: var(--primary); margin: 0; }
+  .btn-close-x {
+    background: #f3f4f6;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    color: #374151;
+    font-weight: bold;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 480px) {
+    .form-row { grid-template-columns: 1fr; }
+  }
+  .form-group { margin-bottom: 11px; }
+  .form-group label { display: block; font-size: 0.83rem; font-weight: 600; margin-bottom: 4px; color: #374151; }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 0.92rem;
+  }
+  .auto-dept-preview {
+    background: #fef3c7;
+    color: #92400e;
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    margin-bottom: 11px;
+  }
+  .photo-preview-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .photo-preview {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f3f4f6;
+    border: 1px solid #d1d5db;
+  }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .btn-cancel { background: #e5e7eb; color: #374151; padding: 10px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+  .btn-save { background: var(--primary); color: white; padding: 10px 18px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+  /* Centro de Respaldo */
+  .backup-option-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px;
+    margin-bottom: 12px;
+    background: #f8fafc;
+  }
+  .backup-option-card h3 {
+    font-size: 0.95rem;
+    color: var(--primary);
+    margin-bottom: 5px;
+  }
+  .backup-option-card p {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+  .backup-btn-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn-action-full {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-blue { background: var(--primary); color: white; }
+  .btn-green { background: var(--success); color: white; }
+  .btn-amber { background: var(--accent); color: white; }
+  .btn-outline { background: white; color: var(--primary); border: 1px solid #cbd5e1; }
+
+  .paste-area {
+    width: 100%;
+    height: 95px;
+    margin-top: 8px;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    display: none;
+  }
+
+  /* Estilos de Estadísticas */
+  .stats-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .kpi-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .kpi-value {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .kpi-label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+  .stats-section {
+    margin-bottom: 16px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .stats-section h3 {
+    font-size: 0.92rem;
+    color: var(--primary);
+    margin-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+    padding-bottom: 5px;
+  }
+  .stat-bar-item {
+    margin-bottom: 8px;
+  }
+  .stat-bar-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    margin-bottom: 3px;
+    color: #374151;
+    font-weight: 600;
+  }
+  .stat-bar-track {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .stat-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 99px;
+  }
+  .stat-bar-fill.accent { background: var(--accent); }
+  .stat-bar-fill.success { background: var(--success); }
+  .stat-bar-fill.purple { background: #7e22ce; }
+
+  .months-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .month-cell {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 6px 4px;
+    text-align: center;
+    font-size: 0.78rem;
+  }
+  .month-cell strong {
+    display: block;
+    font-size: 0.95rem;
+    color: var(--primary);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 45px 20px;
+    color: var(--muted);
+  }
+  .empty-state p { margin-bottom: 12px; }
+
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #065f46;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    z-index: 400;
+    display: none;
+    text-align: center;
+    max-width: 90%;
+  }
+</style>
+<meta name="theme-color" content="#1e3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="pwaManifest" rel="manifest">
+<script>
+  (function() {
+    // Generar manifiesto PWA dinámico para instalación nativa desde HTTPS
+    const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='100' fill='%231e3a5f'/%3E%3Cpath d='M256 90v332M150 196h212' stroke='%23ffffff' stroke-width='46' stroke-linecap='round'/%3E%3C/svg%3E";
+    const manifestObj = {
+      name: "Directorio Pastoral",
+      short_name: "Directorio",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#f4f6f9",
+      theme_color: "#1e3a5f",
+      icons: [{ src: iconSvg, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+    document.getElementById("pwaManifest").href = URL.createObjectURL(manifestBlob);
+
+    // Registrar Service Worker cuando se abre desde HTTPS para uso 100% offline
+    if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+      const swCode = `
+        const CACHE_NAME = 'directorio-pastoral-v8';
+        self.addEventListener('install', (e) => {
+          self.skipWaiting();
+          e.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.location.href, './']))
+          );
+        });
+        self.addEventListener('activate', (e) => {
+          e.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(
+            caches.match(e.request).then((cached) => {
+              return cached || fetch(e.request).then((resp) => {
+                const clone = resp.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+                return resp;
+              }).catch(() => cached);
+            })
+          );
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: "application/javascript" });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+  })();
+</script>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>⛪ Directorio Pastoral <span class="badge-count" id="totalCount">0</span></h1>
+    <span style="font-size:0.75rem; opacity:0.85;">Sin Conexión · v8</span>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="searchInput" placeholder="Buscar por nombre, ministerio, dirección o nota...">
+    <div class="filter-row">
+      <select id="deptFilter" class="filter-select">
+        <option value="Todos">Todos los grupos</option>
+        <option value="Juveniles">Juveniles (11-15)</option>
+        <option value="Jóvenes">Jóvenes (16-35)</option>
+        <option value="Damas">Damas (36-65)</option>
+        <option value="Caballeros">Caballeros (36-65)</option>
+        <option value="Adulto Mayor">Adulto Mayor (66+)</option>
+        <option value="Niños">Niños (0-10)</option>
+        <option value="Sin clasificar">Sin clasificar</option>
+      </select>
+      <select id="groupFilter" class="filter-select">
+        <option value="Todos">Todos los estados</option>
+        <option value="Miembro activo">Miembros</option>
+        <option value="Nuevo creyente">Nuevos</option>
+        <option value="Visita">Visitas</option>
+        <option value="Líder / Diácono">Líderes</option>
+        <option value="Cumpleaños del mes">🎂 Cumpleaños</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar">
+  <button class="btn-tool btn-stats" onclick="openStatsModal()">📈 Estadísticas</button>
+  <button class="btn-tool btn-excel" onclick="exportXLSX()">📊 Excel (.xlsx)</button>
+  <button class="btn-tool btn-backup" onclick="openBackupModal()">💾 Respaldar / Restaurar</button>
+</div>
+
+<div class="container">
+  <div id="birthdayBanner" class="birthday-banner"></div>
+  <div id="membersList"></div>
+</div>
+
+<div id="toastMsg" class="toast">✅ Ficha guardada correctamente</div>
+
+<button class="fab" onclick="openModal()">+ Nuevo Miembro</button>
+
+<!-- Modal Centro de Respaldo y Sincronización -->
+<div class="modal-backdrop" id="backupModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>💾 Respaldo y Sincronización</h2>
+      <button type="button" class="btn-close-x" onclick="closeBackupModal()">✕</button>
+    </div>
+
+    <div class="backup-option-card">
+      <h3>1. Compartir o Descargar Archivo de Respaldo (Con Fotos)</h3>
+      <p>Genera un archivo de respaldo compatible con WhatsApp, Bluetooth y Zapya sin enviar mensajes largos de texto. Incluye todas las fichas y fotografías.</p>
+      <div class="backup-btn-row">
+        <button type="button" class="btn-action-full btn-green" onclick="shareBackupFile()">📤 Compartir Archivo</button>
+        <button type="button" class="btn-action-full btn-blue" onclick="downloadBackupFile()">⬇️ Descargar Archivo</button>
+      </div>
+    </div>
+
+    <div class="backup-option-card">
+      <h3>2. Restaurar / Fusionar Datos Recibidos</h3>
+      <p>Seleccione el archivo de respaldo recibido (<strong>.txt</strong> o <strong>.json</strong>) para integrar los registros nuevos con los que ya tiene guardados.</p>
+      <div class="backup-btn-row">
+        <button type="button" class="btn-action-full btn-amber" onclick="document.getElementById('importFile').click()">📂 Cargar Archivo de Respaldo</button>
+      </div>
+      <input type="file" id="importFile" accept=".txt,.json,text/plain,application/json" style="display:none" onchange="importBackupFile(event)">
+    </div>
+
+    <div class="backup-option-card">
+      <h3>3. Opción Avanzada (Portapapeles)</h3>
+      <p>Solo si necesita copiar o pegar el código de respaldo manualmente.</p>
+      <div class="backup-btn-row">
+        <button type="button" class="btn-action-full btn-outline" onclick="copyBackupText()">📋 Copiar Código</button>
+        <button type="button" class="btn-action-full btn-outline" onclick="togglePasteBox()">📝 Pegar Código</button>
+      </div>
+      <textarea id="pasteBackupArea" class="paste-area" placeholder="Pegue aquí el código de respaldo..."></textarea>
+      <button type="button" id="btnProcessPaste" class="btn-action-full btn-blue" style="display:none; margin-top:8px; width:100%;" onclick="importBackupFromText()">✅ Restaurar Código Pegado</button>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-cancel" onclick="closeBackupModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Formulario Miembro -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Agregar Miembro</h2>
+      <button type="button" class="btn-close-x" onclick="closeModal()">✕</button>
+    </div>
+    <form id="memberForm" onsubmit="saveMember(event)">
+      <input type="hidden" id="memberId">
+      
+      <div class="form-group">
+        <label>Fotografía (desde cámara o galería)</label>
+        <div class="photo-preview-wrap">
+          <img id="photoPreview" class="photo-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239ca3af'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" alt="Vista previa">
+          <input type="file" id="photoInput" accept="image/*" onchange="processPhoto(event)">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre y Apellidos *</label>
+        <input type="text" id="fullName" required placeholder="Ej. Juan Carlos Pérez">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Sexo</label>
+          <select id="gender" onchange="updateDeptPreview()">
+            <option value="">Seleccionar...</option>
+            <option value="Femenino">Femenino</option>
+            <option value="Masculino">Masculino</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Fecha de Nacimiento</label>
+          <input type="date" id="birthDate" onchange="updateDeptPreview()">
+        </div>
+      </div>
+
+      <div id="deptPreviewBox" class="auto-dept-preview">
+        Clasificación automática: Indique sexo y fecha de nacimiento
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Estado Civil</label>
+          <select id="maritalStatus">
+            <option value="">Seleccionar...</option>
+            <option value="Soltero/a">Soltero/a</option>
+            <option value="Casado/a">Casado/a</option>
+            <option value="Viudo/a">Viudo/a</option>
+            <option value="Divorciado/a">Divorciado/a</option>
+            <option value="Unión consensual">Unión consensual</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Categoría / Estado</label>
+          <select id="category">
+            <option value="Miembro activo">Miembro activo</option>
+            <option value="Nuevo creyente">Nuevo creyente</option>
+            <option value="Visita">Visita</option>
+            <option value="Líder / Diácono">Líder / Diácono</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Fecha de Bautismo en Agua</label>
+          <input type="date" id="baptismDate">
+        </div>
+
+        <div class="form-group">
+          <label>Bautismo en Espíritu Santo</label>
+          <select id="holySpiritBaptism">
+            <option value="No especificado">Seleccionar...</option>
+            <option value="Sí">Sí</option>
+            <option value="No">No</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Ministerio al que pertenece</label>
+        <input type="text" id="ministry" list="ministriesList" placeholder="Ej. Alabanza, Escuela Dominical...">
+        <datalist id="ministriesList">
+          <option value="Alabanza y Adoración">
+          <option value="Escuela Dominical">
+          <option value="Intercesión y Oración">
+          <option value="Evangelismo y Misiones">
+          <option value="Ujieres y Protocolo">
+          <option value="Diaconado / Servicio">
+          <option value="Jóvenes / Juveniles">
+          <option value="Medios y Sonido">
+          <option value="Ninguno aún">
+        </datalist>
+      </div>
+
+      <div class="form-group">
+        <label>Teléfono / WhatsApp</label>
+        <input type="tel" id="phone" placeholder="Ej. +53 5XXXXXXX">
+      </div>
+
+      <div class="form-group">
+        <label>Dirección Particular</label>
+        <input type="text" id="address" placeholder="Calle, número, entre calles, reparto...">
+      </div>
+
+      <div class="form-group">
+        <label>Notas Pastorales (oración, familia, seguimiento)</label>
+        <textarea id="notes" rows="3" placeholder="Escriba observaciones breves..."></textarea>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn-save">Guardar Ficha</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Estadísticas -->
+<div class="modal-backdrop" id="statsModalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>📈 Estadísticas de la Congregación</h2>
+      <button type="button" class="btn-close-x" onclick="closeStatsModal()">✕</button>
+    </div>
+    <div id="statsContent"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-tool" onclick="copyStatsReport()">📋 Copiar Resumen</button>
+      <button type="button" class="btn-save" onclick="closeStatsModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_NAME = 'IglesiaPastoralDB';
+  const DB_VERSION = 3;
+  const STORE_NAME = 'miembros';
+  const STORAGE_FALLBACK_KEY = 'IglesiaPastoralBackupLocal';
+  let db = null;
+  let currentPhotoData = '';
+  let allMembers = [];
+  let expandedIds = new Set();
+  let lastStatsPlainText = '';
+
+  function showToast(msg) {
+    const toast = document.getElementById('toastMsg');
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2800);
+  }
+
+  function initDB() {
+    if (!window.indexedDB) {
+      loadFromLocalStorage();
+      return;
+    }
+    try {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = (e) => {
+        db = e.target.result;
+        loadMembers();
+      };
+      request.onerror = () => {
+        db = null;
+        loadFromLocalStorage();
+      };
+    } catch (err) {
+      db = null;
+      loadFromLocalStorage();
+    }
+  }
+
+  function loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(STORAGE_FALLBACK_KEY);
+      allMembers = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      allMembers = [];
+    }
+    allMembers.sort((a, b) => a.fullName.localeCompare(b.fullName));
+    renderMembers();
+    checkBirthdays();
+  }
+
+  function saveToLocalStorage() {
+    try {
+      localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(allMembers));
+    } catch (e) {
+      // Si se supera el límite de 5MB de localStorage por muchas fotos, guardar sin fotos en localStorage
+      // manteniendo las fotos intactas en memoria e IndexedDB
+      try {
+        const lightMembers = allMembers.map(m => ({ ...m, photo: '' }));
+        localStorage.setItem(STORAGE_FALLBACK_KEY, JSON.stringify(lightMembers));
+      } catch (e2) {
+        console.warn('Almacenamiento local secundario lleno', e2);
+      }
+    }
+  }
+
+  function loadMembers() {
+    if (!db) {
+      loadFromLocalStorage();
+      return;
+    }
+    try {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const req = store.getAll();
+      req.onsuccess = () => {
+        if (req.result && req.result.length > 0) {
+          allMembers = req.result.sort((a, b) => a.fullName.localeCompare(b.fullName));
+          saveToLocalStorage();
+          renderMembers();
+          checkBirthdays();
+        } else {
+          loadFromLocalStorage();
+        }
+      };
+      req.onerror = () => loadFromLocalStorage();
+    } catch (e) {
+      loadFromLocalStorage();
+    }
+  }
+
+  function calculateAge(birthDateStr) {
+    if (!birthDateStr) return null;
+    const today = new Date();
+    const parts = birthDateStr.split('-');
+    if (parts.length !== 3) return null;
+    const birth = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+    let age = today.getFullYear() - birth.getFullYear();
+    const m = today.getMonth() - birth.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+      age--;
+    }
+    return age >= 0 ? age : null;
+  }
+
+  function getClassification(birthDateStr, gender) {
+    const age = calculateAge(birthDateStr);
+    if (age === null) return 'Sin clasificar';
+    if (age <= 10) return 'Niños';
+    if (age >= 11 && age <= 15) return 'Juveniles';
+    if (age >= 16 && age <= 35) return 'Jóvenes';
+    if (age >= 36 && age <= 65) {
+      if (gender === 'Femenino') return 'Damas';
+      if (gender === 'Masculino') return 'Caballeros';
+      return 'Adultos (36-65)';
+    }
+    if (age >= 66) return 'Adulto Mayor';
+    return 'Sin clasificar';
+  }
+
+  function updateDeptPreview() {
+    const birthDate = document.getElementById('birthDate').value;
+    const gender = document.getElementById('gender').value;
+    const age = calculateAge(birthDate);
+    const group = getClassification(birthDate, gender);
+    const box = document.getElementById('deptPreviewBox');
+    if (age !== null) {
+      box.textContent = `Clasificación automática: ${group} (${age} años)`;
+    } else {
+      box.textContent = 'Clasificación automática: Indique fecha de nacimiento y sexo';
+    }
+  }
+
+  function getWhatsAppUrl(phone) {
+    if (!phone) return '';
+    let clean = phone.replace(/[^0-9]/g, '');
+    if (clean.length === 8 && clean.startsWith('5')) {
+      clean = '53' + clean;
+    }
+    return `https://wa.me/${clean}`;
+  }
+
+  function processPhoto(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const MAX_SIZE = 260;
+        let width = img.width;
+        let height = img.height;
+        if (width > height) {
+          if (width > MAX_SIZE) { height *= MAX_SIZE / width; width = MAX_SIZE; }
+        } else {
+          if (height > MAX_SIZE) { width *= MAX_SIZE / height; height = MAX_SIZE; }
+        }
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+        currentPhotoData = canvas.toDataURL('image/jpeg', 0.75);
+        document.getElementById('photoPreview').src = currentPhotoData;
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function openModal(member = null) {
+    document.getElementById('memberForm').reset();
+    const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%239ca3af'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+    if (member) {
+      document.getElementById('modalTitle').textContent = 'Editar Miembro';
+      document.getElementById('memberId').value = member.id;
+      document.getElementById('fullName').value = member.fullName;
+      document.getElementById('gender').value = member.gender || '';
+      document.getElementById('birthDate').value = member.birthDate || '';
+      document.getElementById('maritalStatus').value = member.maritalStatus || '';
+      document.getElementById('category').value = member.category || 'Miembro activo';
+      document.getElementById('baptismDate').value = member.baptismDate || '';
+      document.getElementById('holySpiritBaptism').value = member.holySpiritBaptism || 'No especificado';
+      document.getElementById('ministry').value = member.ministry || '';
+      document.getElementById('phone').value = member.phone || '';
+      document.getElementById('address').value = member.address || '';
+      document.getElementById('notes').value = member.notes || '';
+      currentPhotoData = member.photo || '';
+      document.getElementById('photoPreview').src = currentPhotoData || defaultAvatar;
+    } else {
+      document.getElementById('modalTitle').textContent = 'Agregar Miembro';
+      document.getElementById('memberId').value = '';
+      document.getElementById('holySpiritBaptism').value = 'No especificado';
+      currentPhotoData = '';
+      document.getElementById('photoPreview').src = defaultAvatar;
+    }
+    updateDeptPreview();
+    document.getElementById('modalBackdrop').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').style.display = 'none';
+  }
+
+  function saveMember(e) {
+    e.preventDefault();
+    const nameVal = document.getElementById('fullName').value.trim();
+    if (!nameVal) {
+      alert('Por favor, escriba el nombre y apellidos del miembro.');
+      return;
+    }
+
+    const id = document.getElementById('memberId').value || Date.now().toString();
+    const member = {
+      id,
+      fullName: nameVal,
+      gender: document.getElementById('gender').value,
+      birthDate: document.getElementById('birthDate').value,
+      maritalStatus: document.getElementById('maritalStatus').value,
+      category: document.getElementById('category').value,
+      baptismDate: document.getElementById('baptismDate').value,
+      holySpiritBaptism: document.getElementById('holySpiritBaptism').value,
+      ministry: document.getElementById('ministry').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      address: document.getElementById('address').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+      photo: currentPhotoData,
+      updatedAt: new Date().toISOString()
+    };
+
+    const existingIdx = allMembers.findIndex(m => m.id === id);
+    if (existingIdx >= 0) {
+      allMembers[existingIdx] = member;
+    } else {
+      allMembers.push(member);
+    }
+    allMembers.sort((a, b) => a.fullName.localeCompare(b.fullName));
+    saveToLocalStorage();
+
+    closeModal();
+    renderMembers();
+    checkBirthdays();
+    showToast('✅ Ficha guardada');
+
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(member);
+      } catch (err) {
+        console.warn('IndexedDB ocupado', err);
+      }
+    }
+  }
+
+  function toggleExpand(id) {
+    if (expandedIds.has(id)) {
+      expandedIds.delete(id);
+    } else {
+      expandedIds.add(id);
+    }
+    const card = document.getElementById('card-' + id);
+    if (card) {
+      card.classList.toggle('expanded');
+    }
+  }
+
+  function deleteMember(id, name) {
+    if (!confirm(`¿Seguro que desea eliminar la ficha de ${name}?`)) return;
+    allMembers = allMembers.filter(m => m.id !== id);
+    expandedIds.delete(id);
+    saveToLocalStorage();
+    renderMembers();
+    checkBirthdays();
+
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const [y, m, d] = dateStr.split('-');
+    const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    return `${parseInt(d)} ${months[parseInt(m)-1]} ${y}`;
+  }
+
+  function checkBirthdays() {
+    const currentMonth = (new Date().getMonth() + 1).toString().padStart(2, '0');
+    const bdays = allMembers.filter(m => m.birthDate && m.birthDate.split('-')[1] === currentMonth);
+    const banner = document.getElementById('birthdayBanner');
+    if (bdays.length > 0) {
+      const names = bdays.map(b => `${b.fullName} (${b.birthDate.split('-')[2]})`).join(', ');
+      banner.innerHTML = `🎂 <strong>Cumpleaños este mes:</strong> ${names}`;
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+    }
+  }
+
+  function renderMembers() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const deptFilter = document.getElementById('deptFilter').value;
+    const groupFilter = document.getElementById('groupFilter').value;
+    const currentMonth = (new Date().getMonth() + 1).toString().padStart(2, '0');
+
+    const filtered = allMembers.filter(m => {
+      const classification = getClassification(m.birthDate, m.gender);
+      const matchesText =
+        m.fullName.toLowerCase().includes(query) ||
+        (m.address && m.address.toLowerCase().includes(query)) ||
+        (m.ministry && m.ministry.toLowerCase().includes(query)) ||
+        (m.notes && m.notes.toLowerCase().includes(query)) ||
+        (m.phone && m.phone.includes(query));
+      
+      if (!matchesText) return false;
+      if (deptFilter !== 'Todos' && classification !== deptFilter) return false;
+      if (groupFilter === 'Todos') return true;
+      if (groupFilter === 'Cumpleaños del mes') {
+        return m.birthDate && m.birthDate.split('-')[1] === currentMonth;
+      }
+      return m.category === groupFilter;
+    });
+
+    document.getElementById('totalCount').textContent = allMembers.length;
+    const container = document.getElementById('membersList');
+
+    if (filtered.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <p>No hay registros que coincidan con la búsqueda.</p>
+          <p style="font-size:0.85rem;">Pulse <strong>"+ Nuevo Miembro"</strong> abajo a la derecha para agregar una ficha.</p>
+        </div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(m => {
+      const initials = m.fullName.split(' ').slice(0,2).map(n => n[0]).join('').toUpperCase();
+      const avatarHtml = m.photo
+        ? `<img src="${m.photo}" class="avatar" alt="${escapeHtml(m.fullName)}">`
+        : `<div class="avatar">${initials}</div>`;
+      
+      const age = calculateAge(m.birthDate);
+      const classification = getClassification(m.birthDate, m.gender);
+      const waUrl = getWhatsAppUrl(m.phone);
+      const isExpanded = expandedIds.has(m.id);
+      const spiritStatus = m.holySpiritBaptism && m.holySpiritBaptism !== 'No especificado' ? m.holySpiritBaptism : '';
+
+      return `
+        <div class="member-card ${isExpanded ? 'expanded' : ''}" id="card-${m.id}">
+          <div class="card-header-compact" onclick="toggleExpand('${m.id}')">
+            ${avatarHtml}
+            <div class="member-name-wrap">
+              <div class="member-name">${escapeHtml(m.fullName)}</div>
+            </div>
+            <span class="expand-icon">▼</span>
+          </div>
+
+          <div class="card-details">
+            <div class="tags-row">
+              <span class="member-tag">${escapeHtml(m.category || 'Miembro activo')}</span>
+              <span class="member-tag tag-dept">${escapeHtml(classification)}${age !== null ? ` · ${age} años` : ''}</span>
+              ${m.ministry ? `<span class="member-tag tag-ministry">🕊️ ${escapeHtml(m.ministry)}</span>` : ''}
+              ${spiritStatus === 'Sí' ? `<span class="member-tag tag-spirit">🔥 Bautizado Esp. Santo</span>` : ''}
+            </div>
+            ${m.gender || m.maritalStatus ? `<div class="member-meta">👤 ${[m.gender, m.maritalStatus].filter(Boolean).join(' · ')}</div>` : ''}
+            ${m.phone ? `<div class="member-meta">📞 ${escapeHtml(m.phone)}</div>` : ''}
+            ${m.birthDate ? `<div class="member-meta">🎂 Nac.: ${formatDate(m.birthDate)}</div>` : ''}
+            ${m.baptismDate ? `<div class="member-meta">💧 Bautismo en Agua: ${formatDate(m.baptismDate)}</div>` : ''}
+            ${spiritStatus ? `<div class="member-meta">🔥 Bautismo en Espíritu Santo: <strong>${escapeHtml(spiritStatus)}</strong></div>` : ''}
+            ${m.address ? `<div class="member-meta">📍 ${escapeHtml(m.address)}</div>` : ''}
+            ${m.notes ? `<div class="member-notes">${escapeHtml(m.notes)}</div>` : ''}
+            <div class="card-actions">
+              ${m.phone ? `<a href="tel:${m.phone}" class="btn-sm btn-call">📞 Llamar</a>` : ''}
+              ${waUrl ? `<a href="${waUrl}" target="_blank" class="btn-sm btn-wa">💬 WhatsApp</a>` : ''}
+              <button class="btn-sm btn-edit" onclick='editById("${m.id}")'>✏️ Editar</button>
+              <button class="btn-sm btn-del" onclick='deleteMember("${m.id}", "${escapeHtml(m.fullName).replace(/"/g, "&quot;")}")'>🗑️ Borrar</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function editById(id) {
+    const member = allMembers.find(m => m.id === id);
+    if (member) openModal(member);
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text || '';
+    return div.innerHTML;
+  }
+
+  /* =========================================================
+     CENTRO DE RESPALDO Y SINCRONIZACIÓN (3 VÍAS SEGURAS)
+     ========================================================= */
+  function openBackupModal() {
+    document.getElementById('pasteBackupArea').style.display = 'none';
+    document.getElementById('btnProcessPaste').style.display = 'none';
+    document.getElementById('backupModalBackdrop').style.display = 'flex';
+  }
+
+  function closeBackupModal() {
+    document.getElementById('backupModalBackdrop').style.display = 'none';
+  }
+
+  function togglePasteBox() {
+    const area = document.getElementById('pasteBackupArea');
+    const btn = document.getElementById('btnProcessPaste');
+    const isHidden = area.style.display === 'none' || area.style.display === '';
+    area.style.display = isHidden ? 'block' : 'none';
+    btn.style.display = isHidden ? 'block' : 'none';
+    if (isHidden) area.focus();
+  }
+
+  async function shareBackupFile() {
+    if (allMembers.length === 0) {
+      alert('Aún no hay miembros registrados para respaldar.');
+      return;
+    }
+    const dataStr = JSON.stringify(allMembers, null, 2);
+    const date = new Date().toISOString().slice(0, 10);
+    // Usar .txt (text/plain) permite que Android habilite el envío como archivo adjunto en WhatsApp
+    const fileName = `respaldo_iglesia_${date}.txt`;
+
+    try {
+      const file = new File([dataStr], fileName, { type: 'text/plain' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Respaldo Directorio Iglesia'
+        });
+        showToast('📤 Archivo listo para enviar');
+        return;
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+
+    // Respaldo automático: descargar el archivo si el visor local bloquea navigator.share
+    downloadBackupFile();
+  }
+
+  function downloadBackupFile() {
+    if (allMembers.length === 0) {
+      alert('Aún no hay miembros registrados para respaldar.');
+      return;
+    }
+    const dataStr = JSON.stringify(allMembers, null, 2);
+    const date = new Date().toISOString().slice(0, 10);
+    const fileName = `respaldo_iglesia_${date}.txt`;
+
+    try {
+      const blob = new Blob([dataStr], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+      showToast('💾 Guardado en Descargas como ' + fileName);
+    } catch (err) {
+      alert('Este visor bloqueó la descarga. Use "📋 Copiar Código".');
+    }
+  }
+
+  function copyBackupText() {
+    if (allMembers.length === 0) {
+      alert('Aún no hay miembros registrados para respaldar.');
+      return;
+    }
+    const dataStr = JSON.stringify(allMembers);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(dataStr).then(() => {
+        showToast('📋 Respaldo copiado al portapapeles');
+      }).catch(() => fallbackCopyText(dataStr));
+    } else {
+      fallbackCopyText(dataStr);
+    }
+  }
+
+  function fallbackCopyText(text) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast('📋 Respaldo copiado al portapapeles');
+    } catch (e) {
+      alert('No se pudo copiar automáticamente.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function mergeImportedRecords(importedArray) {
+    if (!Array.isArray(importedArray)) throw new Error('Formato inválido');
+    const map = new Map(allMembers.map(m => [m.id, m]));
+    let validCount = 0;
+    importedArray.forEach(item => {
+      if (item && item.fullName) {
+        if (!item.id) item.id = Date.now().toString() + Math.random().toString(36).slice(2, 6);
+        map.set(item.id, item);
+        validCount++;
+      }
+    });
+    if (validCount === 0) throw new Error('Sin registros válidos');
+
+    allMembers = Array.from(map.values()).sort((a, b) => a.fullName.localeCompare(b.fullName));
+    saveToLocalStorage();
+    renderMembers();
+    checkBirthdays();
+
+    if (db) {
+      try {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const store = tx.objectStore(STORE_NAME);
+        allMembers.forEach(item => store.put(item));
+      } catch (err) {
+        console.warn(err);
+      }
+    }
+    return validCount;
+  }
+
+  function importBackupFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        const count = mergeImportedRecords(imported);
+        closeBackupModal();
+        showToast(`✅ ${count} registros restaurados`);
+      } catch (err) {
+        alert('El archivo seleccionado no es un respaldo válido.');
+      }
+      event.target.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  function importBackupFromText() {
+    const raw = document.getElementById('pasteBackupArea').value.trim();
+    if (!raw) {
+      alert('Pegue primero el texto del respaldo en el recuadro.');
+      return;
+    }
+    try {
+      const imported = JSON.parse(raw);
+      const count = mergeImportedRecords(imported);
+      document.getElementById('pasteBackupArea').value = '';
+      closeBackupModal();
+      showToast(`✅ ${count} registros restaurados`);
+    } catch (err) {
+      alert('El texto pegado no tiene un formato de respaldo válido.');
+    }
+  }
+
+  /* =========================================================
+     MÓDULO DE ESTADÍSTICAS COMPLETAS
+     ========================================================= */
+  function renderBar(label, count, total, colorClass = '') {
+    const pct = total > 0 ? Math.round((count / total) * 100) : 0;
+    return `
+      <div class="stat-bar-item">
+        <div class="stat-bar-header">
+          <span>${escapeHtml(label)}</span>
+          <span>${count} (${pct}%)</span>
+        </div>
+        <div class="stat-bar-track">
+          <div class="stat-bar-fill ${colorClass}" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+  }
+
+  function openStatsModal() {
+    const total = allMembers.length;
+    const container = document.getElementById('statsContent');
+    if (total === 0) {
+      container.innerHTML = `<div class="empty-state"><p>Aún no hay miembros registrados para generar estadísticas.</p></div>`;
+      document.getElementById('statsModalBackdrop').style.display = 'flex';
+      return;
+    }
+
+    const ages = allMembers.map(m => calculateAge(m.birthDate)).filter(a => a !== null);
+    const avgAge = ages.length > 0 ? (ages.reduce((s, a) => s + a, 0) / ages.length).toFixed(1) : 'N/D';
+
+    const waterBaptized = allMembers.filter(m => m.baptismDate && m.baptismDate.trim() !== '').length;
+    const spiritBaptized = allMembers.filter(m => m.holySpiritBaptism === 'Sí').length;
+    const spiritNo = allMembers.filter(m => m.holySpiritBaptism === 'No').length;
+    const spiritUnset = total - spiritBaptized - spiritNo;
+
+    const deptCounts = {
+      'Niños (0-10)': 0,
+      'Juveniles (11-15)': 0,
+      'Jóvenes (16-35)': 0,
+      'Damas (36-65)': 0,
+      'Caballeros (36-65)': 0,
+      'Adulto Mayor (66+)': 0,
+      'Sin clasificar': 0
+    };
+    allMembers.forEach(m => {
+      const c = getClassification(m.birthDate, m.gender);
+      if (c === 'Niños') deptCounts['Niños (0-10)']++;
+      else if (c === 'Juveniles') deptCounts['Juveniles (11-15)']++;
+      else if (c === 'Jóvenes') deptCounts['Jóvenes (16-35)']++;
+      else if (c === 'Damas') deptCounts['Damas (36-65)']++;
+      else if (c === 'Caballeros') deptCounts['Caballeros (36-65)']++;
+      else if (c === 'Adulto Mayor') deptCounts['Adulto Mayor (66+)']++;
+      else deptCounts['Sin clasificar']++;
+    });
+
+    const femCount = allMembers.filter(m => m.gender === 'Femenino').length;
+    const mascCount = allMembers.filter(m => m.gender === 'Masculino').length;
+    const sexUnset = total - femCount - mascCount;
+
+    const catCounts = {};
+    allMembers.forEach(m => {
+      const cat = m.category || 'Miembro activo';
+      catCounts[cat] = (catCounts[cat] || 0) + 1;
+    });
+
+    const minCounts = {};
+    let sinMinisterio = 0;
+    allMembers.forEach(m => {
+      const min = (m.ministry || '').trim();
+      if (!min || min.toLowerCase() === 'ninguno' || min.toLowerCase() === 'ninguno aún') {
+        sinMinisterio++;
+      } else {
+        minCounts[min] = (minCounts[min] || 0) + 1;
+      }
+    });
+
+    const civilCounts = {};
+    allMembers.forEach(m => {
+      const st = m.maritalStatus || 'No especificado';
+      civilCounts[st] = (civilCounts[st] || 0) + 1;
+    });
+
+    const monthNames = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    const monthCounts = new Array(12).fill(0);
+    allMembers.forEach(m => {
+      if (m.birthDate && m.birthDate.includes('-')) {
+        const idx = parseInt(m.birthDate.split('-')[1], 10) - 1;
+        if (idx >= 0 && idx < 12) monthCounts[idx]++;
+      }
+    });
+
+    let html = `
+      <div class="stats-kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-value">${total}</div>
+          <div class="kpi-label">Total Registrados</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${avgAge}</div>
+          <div class="kpi-label">Edad Promedio (años)</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${waterBaptized} <span style="font-size:0.9rem;color:#059669;">(${Math.round(waterBaptized/total*100)}%)</span></div>
+          <div class="kpi-label">Bautizados en Agua</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-value">${spiritBaptized} <span style="font-size:0.9rem;color:#d97706;">(${Math.round(spiritBaptized/total*100)}%)</span></div>
+          <div class="kpi-label">Bautismo Esp. Santo</div>
+        </div>
+      </div>
+
+      <div class="stats-section">
+        <h3>👥 Departamentos por Edad y Sexo</h3>
+        ${Object.entries(deptCounts).map(([k, v]) => renderBar(k, v, total, '')).join('')}
+      </div>
+
+      <div class="stats-section">
+        <h3>⚥ Distribución por Sexo</h3>
+        ${renderBar('Femenino', femCount, total, 'accent')}
+        ${renderBar('Masculino', mascCount, total, '')}
+        ${sexUnset > 0 ? renderBar('No especificado', sexUnset, total, '') : ''}
+      </div>
+
+      <div class="stats-section">
+        <h3>⛪ Estatus y Membresía</h3>
+        ${Object.entries(catCounts).map(([k, v]) => renderBar(k, v, total, 'success')).join('')}
+      </div>
+
+      <div class="stats-section">
+        <h3>🔥 Vida Sacramental y Espiritual</h3>
+        ${renderBar('Bautizados en Agua', waterBaptized, total, '')}
+        ${renderBar('Sin bautismo en agua registrado', total - waterBaptized, total, '')}
+        ${renderBar('Bautismo en Espíritu Santo: Sí', spiritBaptized, total, 'accent')}
+        ${renderBar('Bautismo en Espíritu Santo: No', spiritNo, total, '')}
+        ${spiritUnset > 0 ? renderBar('Bautismo en Espíritu Santo: Sin indicar', spiritUnset, total, '') : ''}
+      </div>
+
+      <div class="stats-section">
+        <h3>🕊️ Participación en Ministerios</h3>
+        ${Object.entries(minCounts).sort((a,b) => b[1]-a[1]).map(([k, v]) => renderBar(k, v, total, 'purple')).join('')}
+        ${renderBar('Sin ministerio asignado', sinMinisterio, total, '')}
+      </div>
+
+      <div class="stats-section">
+        <h3>💍 Estado Civil</h3>
+        ${Object.entries(civilCounts).sort((a,b) => b[1]-a[1]).map(([k, v]) => renderBar(k, v, total, '')).join('')}
+      </div>
+
+      <div class="stats-section">
+        <h3>🎂 Cumpleaños por Mes</h3>
+        <div class="months-grid">
+          ${monthNames.map((mn, i) => `<div class="month-cell">${mn}<strong>${monthCounts[i]}</strong></div>`).join('')}
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = html;
+
+    lastStatsPlainText =
+`ESTADÍSTICAS DE LA CONGREGACIÓN (${new Date().toLocaleDateString()})
+Total registrados: ${total} | Edad promedio: ${avgAge} años
+Bautizados en agua: ${waterBaptized} (${Math.round(waterBaptized/total*100)}%)
+Bautismo en Espíritu Santo: ${spiritBaptized} (${Math.round(spiritBaptized/total*100)}%)
+
+DEPARTAMENTOS:
+${Object.entries(deptCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
+
+MEMBRESÍA:
+${Object.entries(catCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
+
+MINISTERIOS:
+${Object.entries(minCounts).map(([k,v]) => `- ${k}: ${v}`).join('\n')}
+- Sin ministerio asignado: ${sinMinisterio}`;
+
+    document.getElementById('statsModalBackdrop').style.display = 'flex';
+  }
+
+  function closeStatsModal() {
+    document.getElementById('statsModalBackdrop').style.display = 'none';
+  }
+
+  function copyStatsReport() {
+    if (!lastStatsPlainText) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastStatsPlainText).then(() => {
+        showToast('📋 Informe estadístico copiado');
+      });
+    } else {
+      fallbackCopyText(lastStatsPlainText);
+    }
+  }
+
+  /* =========================================================
+     GENERADOR NATIVO DE ARCHIVO .XLSX REAL (OPENXML SIN INTERNET)
+     ========================================================= */
+  function xmlEscape(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function colLetter(colIdx) {
+    let temp, letter = '';
+    while (colIdx > 0) {
+      temp = (colIdx - 1) % 26;
+      letter = String.fromCharCode(temp + 65) + letter;
+      colIdx = (colIdx - temp - 1) / 26;
+    }
+    return letter;
+  }
+
+  const crcTable = (() => {
+    let c, table = [];
+    for (let n = 0; n < 256; n++) {
+      c = n;
+      for (let k = 0; k < 8; k++) {
+        c = ((c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1));
+      }
+      table[n] = c;
+    }
+    return table;
+  })();
+
+  function crc32(buf) {
+    let crc = 0 ^ (-1);
+    for (let i = 0; i < buf.length; i++) {
+      crc = (crc >>> 8) ^ crcTable[(crc ^ buf[i]) & 0xFF];
+    }
+    return (crc ^ (-1)) >>> 0;
+  }
+
+  function createZipBlob(files) {
+    const encoder = new TextEncoder();
+    const fileEntries = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = encoder.encode(f.name);
+      const dataBytes = encoder.encode(f.content);
+      const crc = crc32(dataBytes);
+
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const view = new DataView(localHeader.buffer);
+      view.setUint32(0, 0x04034b50, true);
+      view.setUint16(4, 20, true);
+      view.setUint16(6, 0x0800, true);
+      view.setUint16(8, 0, true);
+      view.setUint16(10, 0, true);
+      view.setUint16(12, 0, true);
+      view.setUint32(14, crc, true);
+      view.setUint32(18, dataBytes.length, true);
+      view.setUint32(22, dataBytes.length, true);
+      view.setUint16(26, nameBytes.length, true);
+      view.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      fileEntries.push({
+        nameBytes,
+        dataBytes,
+        crc,
+        localHeader,
+        offset
+      });
+
+      offset += localHeader.length + dataBytes.length;
+    }
+
+    const centralDirParts = [];
+    let centralDirSize = 0;
+
+    for (const entry of fileEntries) {
+      const cdHeader = new Uint8Array(46 + entry.nameBytes.length);
+      const view = new DataView(cdHeader.buffer);
+      view.setUint32(0, 0x02014b50, true);
+      view.setUint16(4, 20, true);
+      view.setUint16(6, 20, true);
+      view.setUint16(8, 0x0800, true);
+      view.setUint16(10, 0, true);
+      view.setUint16(12, 0, true);
+      view.setUint16(14, 0, true);
+      view.setUint32(16, entry.crc, true);
+      view.setUint32(20, entry.dataBytes.length, true);
+      view.setUint32(24, entry.dataBytes.length, true);
+      view.setUint16(28, entry.nameBytes.length, true);
+      view.setUint16(30, 0, true);
+      view.setUint16(32, 0, true);
+      view.setUint16(34, 0, true);
+      view.setUint16(36, 0, true);
+      view.setUint32(38, 0, true);
+      view.setUint32(42, entry.offset, true);
+      cdHeader.set(entry.nameBytes, 46);
+
+      centralDirParts.push(cdHeader);
+      centralDirSize += cdHeader.length;
+    }
+
+    const endRecord = new Uint8Array(22);
+    const endView = new DataView(endRecord.buffer);
+    endView.setUint32(0, 0x06054b50, true);
+    endView.setUint16(4, 0, true);
+    endView.setUint16(6, 0, true);
+    endView.setUint16(8, fileEntries.length, true);
+    endView.setUint16(10, fileEntries.length, true);
+    endView.setUint32(12, centralDirSize, true);
+    endView.setUint32(16, offset, true);
+    endView.setUint16(20, 0, true);
+
+    const allParts = [];
+    for (const entry of fileEntries) {
+      allParts.push(entry.localHeader, entry.dataBytes);
+    }
+    for (const cd of centralDirParts) {
+      allParts.push(cd);
+    }
+    allParts.push(endRecord);
+
+    return new Blob(allParts, {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+  }
+
+  async function exportXLSX() {
+    if (allMembers.length === 0) {
+      alert('Aún no hay miembros registrados para exportar.');
+      return;
+    }
+
+    const headers = [
+      'Nombre y Apellidos',
+      'Sexo',
+      'Edad',
+      'Grupo / Clasificación',
+      'Estado Civil',
+      'Categoría',
+      'Ministerio',
+      'Fecha de Nacimiento',
+      'Fecha de Bautismo en Agua',
+      'Bautismo en Espíritu Santo',
+      'Teléfono',
+      'Dirección',
+      'Notas Pastorales'
+    ];
+
+    const rowsData = [headers];
+    allMembers.forEach(m => {
+      const age = calculateAge(m.birthDate);
+      const group = getClassification(m.birthDate, m.gender);
+      rowsData.push([
+        m.fullName || '',
+        m.gender || '',
+        age !== null ? age : '',
+        group,
+        m.maritalStatus || '',
+        m.category || '',
+        m.ministry || '',
+        m.birthDate || '',
+        m.baptismDate || '',
+        m.holySpiritBaptism || 'No especificado',
+        m.phone || '',
+        m.address || '',
+        m.notes || ''
+      ]);
+    });
+
+    let sheetRowsXml = '';
+    rowsData.forEach((row, rIdx) => {
+      const rowNum = rIdx + 1;
+      const isHeader = rIdx === 0;
+      let cellsXml = '';
+      row.forEach((val, cIdx) => {
+        const ref = `${colLetter(cIdx + 1)}${rowNum}`;
+        if (typeof val === 'number') {
+          cellsXml += `<c r="${ref}" t="n"><v>${val}</v></c>`;
+        } else {
+          const styleAttr = isHeader ? ' s="1"' : '';
+          cellsXml += `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${xmlEscape(val)}</t></is></c>`;
+        }
+      });
+      sheetRowsXml += `<row r="${rowNum}">${cellsXml}</row>`;
+    });
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`;
+
+    const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+    const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="Miembros" sheetId="1" r:id="rId1"/>
+  </sheets>
+</workbook>`;
+
+    const workbookRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="2">
+    <font><sz val="11"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/></patternFill></fill>
+  </fills>
+  <borders count="1">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="2">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+    const sheet1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <cols>
+    <col min="1" max="1" width="28" customWidth="1"/>
+    <col min="2" max="2" width="12" customWidth="1"/>
+    <col min="3" max="3" width="8" customWidth="1"/>
+    <col min="4" max="4" width="20" customWidth="1"/>
+    <col min="5" max="5" width="16" customWidth="1"/>
+    <col min="6" max="6" width="18" customWidth="1"/>
+    <col min="7" max="7" width="22" customWidth="1"/>
+    <col min="8" max="10" width="20" customWidth="1"/>
+    <col min="11" max="11" width="16" customWidth="1"/>
+    <col min="12" max="13" width="32" customWidth="1"/>
+  </cols>
+  <sheetData>${sheetRowsXml}</sheetData>
+</worksheet>`;
+
+    const zipBlob = createZipBlob([
+      { name: '[Content_Types].xml', content: contentTypesXml },
+      { name: '_rels/.rels', content: relsXml },
+      { name: 'xl/workbook.xml', content: workbookXml },
+      { name: 'xl/_rels/workbook.xml.rels', content: workbookRelsXml },
+      { name: 'xl/styles.xml', content: stylesXml },
+      { name: 'xl/worksheets/sheet1.xml', content: sheet1Xml }
+    ]);
+
+    const date = new Date().toISOString().slice(0, 10);
+    const fileName = `directorio_iglesia_${date}.xlsx`;
+
+    try {
+      const file = new File([zipBlob], fileName, {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'Directorio Iglesia Excel'
+        });
+        showToast('📊 Excel compartido / guardado');
+        return;
+      }
+    } catch (err) {
+      if (err.name === 'AbortError') return;
+    }
+
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.style.display = 'none';
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 1500);
+    showToast('📊 Archivo .xlsx exportado');
+  }
+
+  document.getElementById('searchInput').addEventListener('input', renderMembers);
+  document.getElementById('deptFilter').addEventListener('change', renderMembers);
+  document.getElementById('groupFilter').addEventListener('change', renderMembers);
+
+  initDB();
+</script>
+</body>
+</html>

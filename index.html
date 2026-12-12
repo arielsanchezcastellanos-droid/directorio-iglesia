@@ -687,7 +687,7 @@
 
     if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
       const swCode = `
-        const CACHE_NAME = 'directorio-pastoral-v10';
+        const CACHE_NAME = 'directorio-pastoral-v10-fix';
         self.addEventListener('install', (e) => {
           self.skipWaiting();
           e.waitUntil(
@@ -1492,8 +1492,7 @@
     });
 
     icsLines.push('END:VCALENDAR');
-    const icsContent = icsLines.join('
-');
+    const icsContent = icsLines.join('\r\n');
     const fileName = 'cumpleanos_iglesia.ics';
 
     try {

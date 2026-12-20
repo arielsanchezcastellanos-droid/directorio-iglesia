@@ -1,8 +1,11 @@
-const CACHE_NAME = 'fuente-de-vida-v29-cache-v1';
+const CACHE_NAME = 'fuente-de-vida-v29-cache-v3';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './logo.png',
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {

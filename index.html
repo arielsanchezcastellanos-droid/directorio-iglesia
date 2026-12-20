@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fuente de Vida — Sistema de Gestión</title>
+<meta name="theme-color" content="#1e3a5f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fuente de Vida">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+
 <style>
 :root {
   --primary: #1e3a5f;
@@ -530,7 +539,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
 <div id="login-screen">
   <div class="login-card">
     <div class="login-brand">
-      <div class="login-emblem" aria-hidden="true">✝</div>
+      <img src="./logo.png" alt="Logo Iglesia Fuente de Vida" class="login-emblem-img" style="width:68px;height:68px;object-fit:contain;border-radius:50%;flex-shrink:0;background:#fff;box-shadow:0 4px 12px rgba(30,58,95,0.18);" onerror="this.style.display='none'">
       <div>
         <h2>Fuente de Vida</h2>
         <p class="sub">Sistema de Gestión • Acceso Local</p>
@@ -566,9 +575,12 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
 </div>
 
 <header>
-  <div>
-    <h1>Fuente de Vida</h1>
-    <div class="meta">Sistema Integral 100% Offline • Esquema v2</div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <img src="./logo.png" alt="Logo Fuente de Vida" style="width:42px;height:42px;object-fit:contain;border-radius:50%;background:#fff;padding:1px;flex-shrink:0;" onerror="this.style.display='none'">
+    <div>
+      <h1>Fuente de Vida</h1>
+      <div class="meta">Sistema Integral 100% Offline • Esquema v2</div>
+    </div>
   </div>
   <div class="session-bar">
     <div class="meta" id="header-stats">Cargando...</div>
@@ -6785,7 +6797,8 @@ function copyTextFromEl(elId) {
 function buildReportHeaderHTML(title, subtitle = '') {
   return `
     <div style="text-align:center;border-bottom:2px solid #1e3a5f;padding-bottom:10px;margin-bottom:14px">
-      <div style="font-size:16pt;font-weight:700;color:#1e3a5f">Iglesia Fuente de Vida</div>
+      <img src="./logo.png" alt="Logo Iglesia Fuente de Vida" style="width:76px;height:76px;object-fit:contain;margin:0 auto 6px;display:block;" onerror="this.style.display='none'">
+      <div style="font-size:16pt;font-weight:700;color:#1e3a5f">Iglesia Evangélica Pentecostal Fuente de Vida</div>
       <div style="font-size:12pt;font-weight:600;color:#0f766e;margin-top:2px">${title}</div>
       ${subtitle ? `<div style="font-size:9.5pt;color:#475569;margin-top:2px">${subtitle}</div>` : ''}
       <div style="font-size:8.5pt;color:#64748b;margin-top:4px">Generado el ${todayStr()}</div>
@@ -7493,6 +7506,13 @@ initIndexedDBData();
     };
   }
 })();
+
+// Registro de Service Worker para modo PWA 100% Offline (solo en HTTPS / localhost)
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>

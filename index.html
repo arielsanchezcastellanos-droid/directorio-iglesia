@@ -1873,8 +1873,12 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
 
     <div id="pastor-export-box" style="display:none;margin-bottom:14px">
       <div class="actions-row">
-        <button class="btn btn-primary" onclick="exportFullBackup()">Exportar Base General (Solo uso del Pastor)</button>
-        <button class="btn btn-accent" onclick="exportTeamUpdateBackup()">🛡️ Exportar Base para el Equipo (sin datos sensibles)</button>
+        <button class="btn btn-primary" onclick="exportFullBackup(false)">Descargar Base General</button>
+        <button class="btn btn-success" onclick="exportFullBackup(true)">📲 Enviar Base General por WhatsApp</button>
+      </div>
+      <div class="actions-row" style="margin-top:8px">
+        <button class="btn btn-accent" onclick="exportTeamUpdateBackup(false)">🛡️ Descargar Base para el Equipo</button>
+        <button class="btn btn-success" onclick="exportTeamUpdateBackup(true)">📲 Enviar Base al Equipo por WhatsApp</button>
       </div>
       <p style="font-size:0.8rem;color:var(--muted);margin-top:6px">
         Usa <strong>Base General</strong> únicamente para pasar tu respaldo completo entre tu PC y tu móvil. Usa <strong>Base para el Equipo</strong> cuando envíes la actualización semanal por WhatsApp a tus líderes: excluye Tesorería, Peticiones de Oración privadas y la contraseña del Pastor.
@@ -1889,12 +1893,13 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
         </div>
       </div>
       <div class="actions-row">
-        <button class="btn btn-warning" onclick="exportPartialPackage()">Exportar Respaldo Parcial al Pastor</button>
+        <button class="btn btn-success" onclick="exportPartialPackage(true)">📲 Enviar Respaldo al Pastor por WhatsApp</button>
+        <button class="btn btn-warning" onclick="exportPartialPackage(false)">Descargar Respaldo (.json)</button>
       </div>
       <hr style="margin:14px 0;border:none;border-top:1px solid var(--border)">
       <h3 style="margin-top:0">Importar Base Enviada por el Pastor</h3>
       <div class="actions-row">
-        <input type="file" id="import-file" accept=".json">
+        <input type="file" id="import-file">
         <button class="btn btn-success" onclick="importJSON('replace')">Importar Base del Pastor</button>
       </div>
     </div>
@@ -1906,7 +1911,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
         Usa <strong>Cargar Base General</strong> para pasar tu propia base completa entre PC y móvil. Usa <strong>Fusionar Respaldo Parcial</strong> para unir los archivos enviados por los hermanos.
       </p>
       <div class="actions-row">
-        <input type="file" id="import-file-pastor" accept=".json">
+        <input type="file" id="import-file-pastor">
         <button class="btn btn-primary" onclick="importJSON('replace', 'import-file-pastor')">Cargar Base General</button>
         <button class="btn btn-success" onclick="importJSON('merge', 'import-file-pastor')">Fusionar Respaldo Parcial</button>
       </div>
@@ -2684,6 +2689,9 @@ function applySession(user) {
 
   if (firstAllowedMod) {
     openModule(firstAllowedMod, firstAllowedBtn);
+  }
+  if (window._pendingSharedBackup) {
+    setTimeout(() => promptPendingSharedBackup(), 250);
   }
 }
 
@@ -6183,6 +6191,25 @@ function downloadJSON(obj, filename) {
   a.href = URL.createObjectURL(blob); a.download = filename; a.click();
 }
 
+async function shareOrDownloadJSON(obj, filename, shareTitle, shareText) {
+  const jsonText = JSON.stringify(obj, null, 2);
+  try {
+    const file = new File([jsonText], filename, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        title: shareTitle || filename,
+        text: shareText || 'Respaldo de Fuente de Vida',
+        files: [file]
+      });
+      return;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+  }
+  downloadJSON(obj, filename);
+  alert('Tu navegador no permite compartir archivos directamente. El respaldo se descargó en tu dispositivo para que lo adjuntes en WhatsApp.');
+}
+
 function isPastorSession() {
   return !!(currentSessionUser && (currentSessionUser.username === 'pastor' || currentSessionUser.id === 'u_pastor' || currentSessionUser.protegido));
 }
@@ -6217,7 +6244,7 @@ function renderRespaldoSyncView() {
   if (isPastor) renderSemaforo();
 }
 
-function exportFullBackup() {
+function exportFullBackup(useShare = false) {
   if (!isPastorSession()) {
     return alert('Solo el usuario del Pastor puede exportar la base general.');
   }
@@ -6225,10 +6252,12 @@ function exportFullBackup() {
   copy.meta.packageType = 'pastor_general';
   copy.meta.exportedAt = nowISO();
   db.meta.lastExport = nowISO(); saveDB(false);
-  downloadJSON(copy, `Base_General_Pastor_${todayStr()}.json`);
+  const fn = `Base_General_Pastor_${todayStr()}.json`;
+  if (useShare) shareOrDownloadJSON(copy, fn, 'Base General — Fuente de Vida', 'Base General del Pastor (uso privado).');
+  else downloadJSON(copy, fn);
 }
 
-function exportTeamUpdateBackup() {
+function exportTeamUpdateBackup(useShare = false) {
   if (!isPastorSession()) {
     return alert('Solo el usuario del Pastor puede exportar la base para el equipo.');
   }
@@ -6248,10 +6277,12 @@ function exportTeamUpdateBackup() {
     });
   }
   db.meta.lastExport = nowISO(); saveDB(false);
-  downloadJSON(copy, `Base_Equipo_Sin_Sensibles_${todayStr()}.json`);
+  const fn = `Base_Equipo_Sin_Sensibles_${todayStr()}.json`;
+  if (useShare) shareOrDownloadJSON(copy, fn, 'Base para el Equipo — Fuente de Vida', 'Actualización semanal de la base de la iglesia Fuente de Vida.');
+  else downloadJSON(copy, fn);
 }
 
-function exportPartialPackage() {
+function exportPartialPackage(useShare = true) {
   const defaultRoleLabel = currentSessionUser ? (currentSessionUser.nombre || currentSessionUser.username) : 'Hermano';
   const sender = document.getElementById('sync-sender')?.value.trim() || db.meta.senderName || defaultRoleLabel;
   db.meta.senderName = sender;
@@ -6262,7 +6293,9 @@ function exportPartialPackage() {
   copy.meta.senderName = sender;
   copy.meta.exportedAt = nowISO();
   db.meta.lastExport = nowISO(); saveDB(false);
-  downloadJSON(copy, `Respaldo_Parcial_${sender.replace(/\s+/g,'_')}_${todayStr()}.json`);
+  const fn = `Respaldo_Parcial_${sender.replace(/\s+/g,'_')}_${todayStr()}.json`;
+  if (useShare) shareOrDownloadJSON(copy, fn, `Respaldo Parcial — ${sender}`, `Respaldo parcial de ${sender} (${todayStr()}).`);
+  else downloadJSON(copy, fn);
 }
 
 
@@ -6321,15 +6354,151 @@ function mergeCollection(targetArr, incomingArr, dedupFn = null) {
   });
 }
 
+function processImportedJSONText(rawText, mode) {
+  if (mode === 'replace' && db.meta.lastLocalChange && (!db.meta.lastExport || db.meta.lastLocalChange > db.meta.lastExport)) {
+    if (!confirm('⚠️ ATENCIÓN: Tienes cambios locales sin exportar. Si cargas esta Base ahora, se reemplazará la base actual de este dispositivo. ¿Continuar?')) return false;
+  }
+  try {
+    const incoming = migrateDB(JSON.parse(rawText));
+    if (mode === 'replace') {
+      const keepTes = db.tesoreria, keepOr = db.oracion, keepTesCfg = db.meta.tesoreriaConfig, keepUsers = db.usuarios || [];
+      db = incoming;
+      if (incoming.meta.packageType === 'team_update') {
+        db.tesoreria = keepTes;
+        db.oracion = keepOr;
+        if (keepTesCfg) db.meta.tesoreriaConfig = keepTesCfg;
+        if (Array.isArray(db.usuarios)) {
+          db.usuarios = db.usuarios.map(u => {
+            if (u.password === '***_PROTEGIDO_***') {
+              const localU = keepUsers.find(lu => lu.id === u.id || String(lu.username || '').toLowerCase() === String(u.username || '').toLowerCase());
+              if (localU) return { ...u, password: localU.password };
+            }
+            return u;
+          });
+        }
+      }
+      saveDB(false);
+    } else {
+      const dedupMember = (a,b) => (a.nombre || '').trim().toLowerCase() === (b.nombre || '').trim().toLowerCase() && (a.dob || '') === (b.dob || '');
+      mergeCollection(db.miembros, incoming.miembros, dedupMember);
+      if (Array.isArray(incoming.usuarios)) {
+        incoming.usuarios = incoming.usuarios.filter(u => u.password !== '***_PROTEGIDO_***');
+      }
+      ['asistenciaED','visitasED','maestrosED','discAlumnos','discSesiones','ibl','asignaturas','discPersonal','turnosServicio','predHabilitados','rolPredicacion','tesoreria','otrasAsistencias','oracion','visitasSeguimiento','usuarios']
+        .forEach(col => mergeCollection(db[col], incoming[col]));
+      const isFromTreasurer = !!(
+        incoming.meta?.role === 'tesoreria' ||
+        incoming.meta?.hasTreasuryAccess ||
+        String(incoming.meta?.senderName || '').toLowerCase().includes('tesor')
+      );
+      if (isFromTreasurer && incoming.meta?.tesoreriaConfig && incoming.meta?.packageType !== 'team_update') {
+        if (confirm('Este respaldo parcial proviene de Tesorería. ¿Deseas importar también las Plantillas (Gastos Fijos, Ministerios, USD), los Saldos Iniciales y los Cierres Mensuales congelados del Tesorero?')) {
+          mergeTreasuryConfigFromIncoming(incoming.meta.tesoreriaConfig);
+        }
+      }
+      if (incoming.meta?.senderName) {
+        db.meta.entregas[incoming.meta.senderName] = incoming.meta.exportedAt || nowISO();
+      }
+      saveDB(false);
+    }
+    autoUpdateInactiveMembers();
+    refreshAllSelects();
+    renderMembers();
+    renderUsersManager();
+    renderSemaforo();
+    renderTreasury();
+    renderMinistryFunds();
+    renderTreasuryClose();
+    renderTreasuryTemplates();
+    renderTreasuryChart();
+    if (document.getElementById('panel-kpis')) renderPastoralDashboard();
+    updateHeaderStats();
+    updateStorageMeter();
+    const totalMiembros = activeItems(db.miembros).length;
+    const totalMovsTes = activeItems(db.tesoreria).length;
+    alert(`Importación completada con éxito.\n• Miembros en Secretaría: ${totalMiembros}\n• Movimientos en Tesorería: ${totalMovsTes}`);
+    return true;
+  } catch (err) {
+    alert('Archivo JSON inválido o dañado.');
+    return false;
+  }
+}
+
+window._pendingSharedBackup = null;
+
+async function checkIncomingSharedFile() {
+  if (!('caches' in window)) return;
+  try {
+    const cache = await caches.open('fuente-de-vida-share-target');
+    const resp = await cache.match('./shared-backup.json');
+    if (!resp) return;
+    const rawText = await resp.text();
+    const fname = decodeURIComponent(resp.headers.get('X-Shared-Filename') || 'Respaldo_WhatsApp.json');
+    await cache.delete('./shared-backup.json');
+    if (window.location.search.includes('shared=1')) {
+      history.replaceState({}, document.title, window.location.pathname);
+    }
+    window._pendingSharedBackup = { filename: fname, rawText };
+    if (currentSessionUser) {
+      promptPendingSharedBackup();
+    }
+  } catch (e) {}
+}
+
+function promptPendingSharedBackup() {
+  const pending = window._pendingSharedBackup;
+  if (!pending) return;
+  const isPastor = isPastorSession();
+  const safeName = pending.filename.replace(/</g, '&lt;');
+  let hint = '';
+  try {
+    const parsed = JSON.parse(pending.rawText);
+    const pt = parsed?.meta?.packageType;
+    const sender = parsed?.meta?.senderName;
+    if (pt === 'partial') hint = `Respaldo parcial enviado por <strong>${sender || 'un líder'}</strong>.`;
+    else if (pt === 'team_update') hint = 'Base semanal para el Equipo enviada por el Pastor.';
+    else if (pt === 'pastor_general') hint = 'Base General completa del Pastor.';
+  } catch (e) {}
+
+  const btns = isPastor
+    ? `<button class="btn btn-success" onclick="applyPendingSharedBackup('merge')">Fusionar Respaldo Parcial</button>
+       <button class="btn btn-primary" onclick="applyPendingSharedBackup('replace')">Cargar como Base General</button>`
+    : `<button class="btn btn-success" onclick="applyPendingSharedBackup('replace')">Importar Base del Pastor</button>`;
+
+  openModal('📥 Respaldo recibido desde WhatsApp', `
+    <p style="font-size:0.9rem;margin-bottom:8px">Se recibió el archivo: <strong>${safeName}</strong></p>
+    ${hint ? `<p style="font-size:0.85rem;color:var(--primary-light);margin-bottom:12px">${hint}</p>` : ''}
+    <div class="actions-row">
+      ${btns}
+      <button class="btn btn-outline" onclick="window._pendingSharedBackup=null; closeModal();">Cancelar</button>
+    </div>
+  `);
+}
+
+function applyPendingSharedBackup(mode) {
+  const pending = window._pendingSharedBackup;
+  if (!pending) return closeModal();
+  const ok = processImportedJSONText(pending.rawText, mode);
+  if (ok) {
+    window._pendingSharedBackup = null;
+    closeModal();
+  }
+}
+
 function importJSON(mode, inputId = 'import-file') {
   const fileInput = document.getElementById(inputId);
   const file = fileInput ? fileInput.files[0] : null;
   if (!file) return alert('Selecciona un archivo .json primero.');
-  if (mode === 'replace' && db.meta.lastLocalChange && (!db.meta.lastExport || db.meta.lastLocalChange > db.meta.lastExport)) {
-    if (!confirm('⚠️ ATENCIÓN: Tienes cambios locales sin exportar. Si cargas la Base General ahora, se reemplazará la base actual de este dispositivo. ¿Continuar?')) return;
-  }
   const reader = new FileReader();
   reader.onload = e => {
+    const ok = processImportedJSONText(e.target.result, mode);
+    if (ok && fileInput) fileInput.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function _legacyImportUnused() {
+  if (false) {
     try {
       const incoming = migrateDB(JSON.parse(e.target.result));
       if (mode === 'replace') {
@@ -6400,11 +6569,8 @@ function importJSON(mode, inputId = 'import-file') {
       const totalMiembros = activeItems(db.miembros).length;
       const totalMovsTes = activeItems(db.tesoreria).length;
       alert(`Importación completada con éxito.\n• Miembros en Secretaría: ${totalMiembros}\n• Movimientos en Tesorería: ${totalMovsTes}`);
-    } catch (err) {
-      alert('Archivo JSON inválido o dañado.');
-    }
-  };
-  reader.readAsText(file);
+    } catch (err) {}
+  }
 }
 
 function renderSemaforo() {
@@ -7481,6 +7647,7 @@ updateStorageMeter();
 updateHeaderStats();
 showLoginScreen();
 initIndexedDBData();
+checkIncomingSharedFile();
 (function bindLoginDirect() {
   const btn = document.getElementById('login-submit-btn');
   const form = document.getElementById('login-form');

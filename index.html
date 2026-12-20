@@ -6193,11 +6193,12 @@ function downloadJSON(obj, filename) {
 
 async function shareOrDownloadJSON(obj, filename, shareTitle, shareText) {
   const jsonText = JSON.stringify(obj, null, 2);
+  const txtFilename = filename.replace(/\.json$/i, '.txt');
   try {
-    const file = new File([jsonText], filename, { type: 'application/json' });
+    const file = new File([jsonText], txtFilename, { type: 'text/plain' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
-        title: shareTitle || filename,
+        title: shareTitle || txtFilename,
         text: shareText || 'Respaldo de Fuente de Vida',
         files: [file]
       });

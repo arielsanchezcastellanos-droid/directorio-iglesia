@@ -792,7 +792,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
       <div class="form-group" style="grid-column: 1 / -1;">
         <label>Foto del Miembro (Archivo o Cámara)</label>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px">
-          <img id="sec-foto-preview" src="" alt="Vista previa" style="display:none;width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">
+          <img id="sec-foto-preview" src="" alt="Vista previa" style="display:none;width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid var(--border)">
           <input type="hidden" id="sec-foto-data">
           <input type="file" id="sec-foto-file" accept="image/*" style="display:none" onchange="handleMemberPhotoFile(event)">
           <input type="file" id="sec-foto-cam" accept="image/*" capture="environment" style="display:none" onchange="handleMemberPhotoFile(event)">
@@ -811,7 +811,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
   <div class="card">
     <h2>Directorio de Secretaría</h2>
     <div class="grid grid-3" style="margin-bottom:10px">
-      <div class="form-group"><input id="sec-search" placeholder="Buscar por nombre, teléfono, profesión, talento o familia..." oninput="renderMembers()"></div>
+      <div class="form-group"><input id="sec-search" type="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Buscar por nombre, teléfono, profesión, talento o familia..." oninput="renderMembers()"></div>
       <div class="form-group"><select id="sec-filter-cat" onchange="renderMembers()">
           <option value="">Todas las categorías</option>
           <option value="cat_min">Ministro</option>
@@ -2776,6 +2776,8 @@ function applySession(user) {
 
   const senderInp = document.getElementById('sync-sender');
   if (senderInp) senderInp.value = user ? (user.nombre || user.username || '') : '';
+  const secSearchEl = document.getElementById('sec-search');
+  if (secSearchEl) secSearchEl.value = '';
   updateUnsentBanner();
   if (firstAllowedMod) {
     openModule(firstAllowedMod, firstAllowedBtn);
@@ -3365,24 +3367,39 @@ function softDelete(collection, id, callback) {
   if (callback) callback();
 }
 
+function clearSecFilters() {
+  const s = document.getElementById('sec-search');
+  const c = document.getElementById('sec-filter-cat');
+  const e = document.getElementById('sec-filter-est');
+  if (s) s.value = '';
+  if (c) c.value = '';
+  if (e) e.value = '';
+  renderMembers();
+}
+
 function renderMembers() {
   updateFamiliesDatalist();
   updateAddressesDatalist();
-  const q = document.getElementById('sec-search').value.toLowerCase();
-  const fCat = document.getElementById('sec-filter-cat').value;
+  const q = (document.getElementById('sec-search')?.value || '').trim().toLowerCase();
+  const fCat = document.getElementById('sec-filter-cat')?.value || '';
   const fEst = document.getElementById('sec-filter-est')?.value || '';
-  const list = activeItems(db.miembros).filter(m =>
-    (!q || m.nombre.toLowerCase().includes(q) || (m.tel || '').includes(q) || (m.profesion || '').toLowerCase().includes(q) || (m.habilidades || '').toLowerCase().includes(q) || (m.familia || '').toLowerCase().includes(q)) &&
+  const allActive = activeItems(db.miembros);
+  const list = allActive.filter(m =>
+    (!q || String(m.nombre || '').toLowerCase().includes(q) || String(m.tel || '').includes(q) || String(m.profesion || '').toLowerCase().includes(q) || String(m.habilidades || '').toLowerCase().includes(q) || String(m.familia || '').toLowerCase().includes(q)) &&
     (!fCat || m.categoria === fCat) &&
     (!fEst || getMemberEstadoId(m) === fEst)
-  ).sort((a,b) => a.nombre.localeCompare(b.nombre));
+  ).sort((a,b) => String(a.nombre || '').localeCompare(String(b.nombre || '')));
+
+  const emptyMsg = allActive.length > 0
+    ? `<tr><td colspan="7">Hay ${allActive.length} miembro(s) en la base, pero el filtro actual los oculta. <button type="button" class="btn btn-sm btn-outline" onclick="clearSecFilters()">Mostrar todos</button></td></tr>`
+    : '<tr><td colspan="7">Sin registros.</td></tr>';
 
   document.getElementById('sec-tbody').innerHTML = list.map(m => {
     const estTxt = formatMemberEstado(m);
     const estBadge = estTxt === 'Baja' ? 'badge-red' : (estTxt === 'Inactivo' ? 'badge-amber' : 'badge-green');
     return `
     <tr>
-      <td data-label="Nombre"><div style="display:flex;align-items:center;gap:8px">${m.foto ? `<img src="${m.foto}" alt="${m.nombre}" style="width:34px;height:34px;object-fit:cover;border-radius:50%;border:1px solid var(--border);flex-shrink:0">` : ''}<strong>${m.nombre}</strong></div></td>
+      <td data-label="Nombre"><div style="display:flex;align-items:center;gap:10px">${m.foto ? `<img src="${m.foto}" alt="${m.nombre || ''}" onclick="viewMemberFile('${m.id}')" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border);flex-shrink:0;cursor:pointer">` : ''}<strong>${m.nombre || 'Sin nombre'}</strong></div></td>
       <td data-label="Edad / Sexo">${calcAge(m.dob) ?? '—'} años (${m.sexo || '—'})</td>
       <td data-label="Categoría">${catName('categorias', m.categoria)}</td>
       <td data-label="Estado"><span class="badge ${estBadge}">${estTxt}</span></td>
@@ -3394,7 +3411,7 @@ function renderMembers() {
         <button class="btn btn-sm btn-danger" onclick="softDelete('miembros','${m.id}',renderMembers)">Borrar</button>
       </td>
     </tr>
-  `}).join('') || '<tr><td colspan="7">Sin registros.</td></tr>';
+  `}).join('') || emptyMsg;
 }
 
 function viewMemberFile(id) {
@@ -3405,7 +3422,7 @@ function viewMemberFile(id) {
   const desdeStr = dDesde.toISOString().slice(0, 10);
 
   openModal(`Ficha de ${m.nombre}`, `
-    ${m.foto ? `<div style="text-align:center;margin-bottom:12px"><img src="${m.foto}" alt="${m.nombre}" style="width:110px;height:110px;object-fit:cover;border-radius:12px;border:1px solid var(--border)"></div>` : ''}
+    ${m.foto ? `<div style="text-align:center;margin-bottom:12px"><img src="${m.foto}" alt="${m.nombre}" style="width:180px;height:180px;object-fit:cover;border-radius:14px;border:1px solid var(--border);box-shadow:0 4px 12px rgba(0,0,0,0.12)"></div>` : ''}
     <p><strong>Edad:</strong> ${calcAge(m.dob)} años (${m.sexo}) | <strong>Teléfono:</strong> ${m.tel || '—'}</p>
     <p><strong>Categoría:</strong> ${catName('categorias', m.categoria)} | <strong>Estado:</strong> ${formatMemberEstado(m)} | <strong>Ministerios:</strong> ${formatMemberMinisterios(m)}</p>
     <p><strong>Aula ED:</strong> ${catName('aulasED', getMemberAulaED(m))} | <strong>Aniversario Bodas:</strong> ${m.aniversarioBodas || '—'}</p>

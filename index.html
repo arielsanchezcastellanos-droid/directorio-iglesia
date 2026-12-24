@@ -1952,7 +1952,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
       <div class="grid grid-2" style="margin-bottom:12px">
         <div class="form-group">
           <label>Rol / Remitente del Respaldo Parcial</label>
-          <input id="sync-sender" placeholder="Ej. Secretaría / Escuela Dominical">
+          <input id="sync-sender" readonly style="background:#f8fafc;color:var(--muted)" placeholder="Asignado automáticamente según tu usuario">
         </div>
       </div>
       <div class="actions-row">
@@ -2540,6 +2540,8 @@ function saveDB(markChange = true) {
       }
     }
   });
+  const senderInp = document.getElementById('sync-sender');
+  if (senderInp) senderInp.value = user ? (user.nombre || user.username || '') : '';
   updateUnsentBanner();
   updateStorageMeter();
   updateHeaderStats();
@@ -6325,9 +6327,7 @@ function renderRespaldoSyncView() {
   if (brotherBox) brotherBox.style.display = isPastor ? 'none' : 'block';
 
   if (!isPastor && senderInp && currentSessionUser) {
-    if (!senderInp.value.trim()) {
-      senderInp.value = currentSessionUser.nombre || currentSessionUser.username || '';
-    }
+    senderInp.value = currentSessionUser.nombre || currentSessionUser.username || '';
   }
 
   if (hintEl) {
@@ -6378,8 +6378,11 @@ function exportTeamUpdateBackup(useShare = false) {
 }
 
 function exportPartialPackage(useShare = true) {
-  const defaultRoleLabel = currentSessionUser ? (currentSessionUser.nombre || currentSessionUser.username) : 'Hermano';
-  const sender = document.getElementById('sync-sender')?.value.trim() || db.meta.senderName || defaultRoleLabel;
+  const sender = currentSessionUser
+    ? (currentSessionUser.nombre || currentSessionUser.username || 'Hermano').trim()
+    : 'Hermano';
+  const senderInp = document.getElementById('sync-sender');
+  if (senderInp) senderInp.value = sender;
   db.meta.senderName = sender;
   const copy = JSON.parse(JSON.stringify(db));
   copy.meta.packageType = 'partial';
@@ -6388,7 +6391,8 @@ function exportPartialPackage(useShare = true) {
   copy.meta.senderName = sender;
   copy.meta.exportedAt = nowISO();
   db.meta.lastExport = nowISO(); saveDB(false);
-  const fn = `Respaldo_Parcial_${sender.replace(/\s+/g,'_')}_${todayStr()}.json`;
+  const safeSender = sender.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'Usuario';
+  const fn = `Respaldo_Parcial_${safeSender}_${todayStr()}.json`;
   if (useShare) shareOrDownloadJSON(copy, fn, `Respaldo Parcial — ${sender}`, `Respaldo parcial de ${sender} (${todayStr()}).`);
   else downloadJSON(copy, fn);
 }

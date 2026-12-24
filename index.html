@@ -1922,6 +1922,10 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
     <h2>Espacio Utilizado en IndexedDB (Almacenamiento Local Amplio)</h2>
     <div id="storage-text" style="font-weight:600;font-size:0.9rem"></div>
     <div class="progress-wrap"><div id="storage-bar" class="progress-bar" style="width:0%"></div></div>
+    <div class="actions-row" style="margin-top:10px">
+      <button type="button" class="btn btn-sm btn-outline" id="btn-check-update" onclick="checkForAppUpdate(true)">🔄 Buscar actualización</button>
+      <span id="update-check-status" style="font-size:0.8rem;color:var(--muted)"></span>
+    </div>
   </div>
 
   <div class="card">
@@ -7743,6 +7747,87 @@ checkIncomingSharedFile();
   }
 })();
 
+// Detección automática y manual de actualizaciones (PWA)
+let _lastUpdateCheckTs = 0;
+
+async function checkForAppUpdate(manual = false) {
+  const statusEl = document.getElementById('update-check-status');
+  const btnEl = document.getElementById('btn-check-update');
+
+  if (!(location.protocol === 'https:' || location.hostname === 'localhost')) {
+    if (manual) alert('Las actualizaciones automáticas solo funcionan desde el enlace web en GitHub Pages.');
+    return;
+  }
+  if (!navigator.onLine) {
+    if (manual) alert('No tienes conexión a internet en este momento. Conéctate para buscar actualizaciones.');
+    return;
+  }
+  const nowTs = Date.now();
+  if (!manual && (nowTs - _lastUpdateCheckTs < 30000)) return;
+  _lastUpdateCheckTs = nowTs;
+
+  if (manual && statusEl) statusEl.textContent = 'Buscando...';
+  if (manual && btnEl) btnEl.disabled = true;
+
+  try {
+    if ('serviceWorker' in navigator) {
+      const reg = await navigator.serviceWorker.getRegistration();
+      if (reg) reg.update().catch(() => {});
+    }
+
+    const resp = await fetch('./index.html?vcheck=' + nowTs, { cache: 'no-store' });
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const newText = await resp.text();
+
+    let hasChanged = false;
+    if ('caches' in window) {
+      const keys = await caches.keys();
+      const appCaches = keys.filter(k => k.startsWith('fuente-de-vida-') && !k.includes('share-target'));
+      let oldText = null;
+
+      for (const k of appCaches) {
+        const c = await caches.open(k);
+        const match = (await c.match('./index.html')) || (await c.match('./'));
+        if (match) {
+          oldText = await match.text();
+          break;
+        }
+      }
+
+      if (oldText && newText && newText !== oldText) {
+        hasChanged = true;
+        for (const k of appCaches) {
+          const c = await caches.open(k);
+          const headers = { 'Content-Type': 'text/html; charset=utf-8' };
+          await c.put('./index.html', new Response(newText, { headers }));
+          await c.put('./', new Response(newText, { headers }));
+        }
+      }
+    }
+
+    if (hasChanged) {
+      const ub = document.getElementById('update-banner');
+      if (ub) ub.style.display = 'flex';
+      if (manual) {
+        if (statusEl) statusEl.textContent = 'Nueva versión lista.';
+        if (confirm('✨ Se encontró una nueva versión de Fuente de Vida. ¿Deseas actualizar ahora? (Tus datos locales se mantienen intactos.)')) {
+          window.location.reload();
+        }
+      }
+    } else if (manual) {
+      if (statusEl) statusEl.textContent = 'Ya tienes la última versión.';
+      alert('Tu aplicación ya está en la última versión disponible.');
+    }
+  } catch (e) {
+    if (manual) {
+      if (statusEl) statusEl.textContent = 'No se pudo comprobar.';
+      alert('No se pudo conectar con GitHub para comprobar actualizaciones. Intenta de nuevo cuando tengas mejor señal.');
+    }
+  } finally {
+    if (manual && btnEl) btnEl.disabled = false;
+  }
+}
+
 // Registro de Service Worker para modo PWA 100% Offline (solo en HTTPS / localhost)
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
@@ -7752,6 +7837,11 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     if (event.data && event.data.type === 'NEW_VERSION_AVAILABLE') {
       const ub = document.getElementById('update-banner');
       if (ub) ub.style.display = 'flex';
+    }
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      checkForAppUpdate(false);
     }
   });
 }

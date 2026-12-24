@@ -752,6 +752,14 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
           <option value="est_ina">Inactivo</option>
           <option value="est_baj">Baja</option>
         </select></div>
+      <div class="form-group"><label>Fecha de Bautismo (opcional)</label><input type="date" id="sec-fecha-bautismo"></div>
+      <div class="form-group"><label>Fecha de Membresía (opcional)</label><input type="date" id="sec-fecha-membresia"></div>
+      <div class="form-group"><label>Bautismo en Espíritu Santo</label>
+        <select id="sec-bautismo-es">
+          <option value="No">No</option>
+          <option value="Sí">Sí</option>
+        </select>
+      </div>
       <div class="form-group" style="grid-column: 1 / -1;">
         <label>Ministerios (puedes asignar uno o varios)</label>
         <div id="sec-min-list" class="checkbox-list"></div>
@@ -3241,6 +3249,9 @@ function saveMember() {
     id: id || uid(),
     nombre, dob, sexo,
     aniversarioBodas: document.getElementById('sec-aniv')?.value || '',
+    fechaBautismo: document.getElementById('sec-fecha-bautismo')?.value || '',
+    fechaMembresia: document.getElementById('sec-fecha-membresia')?.value || '',
+    bautismoEspirituSanto: document.getElementById('sec-bautismo-es')?.value || 'No',
     tel: document.getElementById('sec-tel').value.trim(),
     categoria: document.getElementById('sec-cat').value,
     estado: document.getElementById('sec-estado').value || 'est_act',
@@ -3282,6 +3293,9 @@ function editMember(id) {
   document.getElementById('sec-dir').value = m.direccion || '';
   document.getElementById('sec-aula-ed').value = m.aulaED || '';
   if (document.getElementById('sec-aniv')) document.getElementById('sec-aniv').value = m.aniversarioBodas || '';
+  if (document.getElementById('sec-fecha-bautismo')) document.getElementById('sec-fecha-bautismo').value = m.fechaBautismo || '';
+  if (document.getElementById('sec-fecha-membresia')) document.getElementById('sec-fecha-membresia').value = m.fechaMembresia || '';
+  if (document.getElementById('sec-bautismo-es')) document.getElementById('sec-bautismo-es').value = (m.bautismoEspirituSanto === 'Sí' || m.bautismoEspirituSanto === 'Si') ? 'Sí' : 'No';
   if (document.getElementById('sec-emerg')) document.getElementById('sec-emerg').value = m.contactoEmergencia || '';
   if (document.getElementById('sec-familia')) document.getElementById('sec-familia').value = m.familia || '';
   if (document.getElementById('sec-parentesco')) document.getElementById('sec-parentesco').value = m.parentesco || '';
@@ -3296,7 +3310,8 @@ function editMember(id) {
 }
 
 function resetMemberForm() {
-  ['sec-id','sec-nombre','sec-dob','sec-aniv','sec-sexo','sec-tel','sec-dir','sec-aula-ed','sec-emerg','sec-familia','sec-parentesco','sec-profesion','sec-habilidades'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+  ['sec-id','sec-nombre','sec-dob','sec-aniv','sec-fecha-bautismo','sec-fecha-membresia','sec-sexo','sec-tel','sec-dir','sec-aula-ed','sec-emerg','sec-familia','sec-parentesco','sec-profesion','sec-habilidades'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+  if (document.getElementById('sec-bautismo-es')) document.getElementById('sec-bautismo-es').value = 'No';
   updateEmergencyReqIndicator();
   clearMemberPhoto();
   if (document.getElementById('sec-estado')) document.getElementById('sec-estado').value = 'est_act';
@@ -3360,6 +3375,7 @@ function viewMemberFile(id) {
     <p><strong>Edad:</strong> ${calcAge(m.dob)} años (${m.sexo}) | <strong>Teléfono:</strong> ${m.tel || '—'}</p>
     <p><strong>Categoría:</strong> ${catName('categorias', m.categoria)} | <strong>Estado:</strong> ${formatMemberEstado(m)} | <strong>Ministerios:</strong> ${formatMemberMinisterios(m)}</p>
     <p><strong>Aula ED:</strong> ${catName('aulasED', getMemberAulaED(m))} | <strong>Aniversario Bodas:</strong> ${m.aniversarioBodas || '—'}</p>
+    <p><strong>Fecha de Bautismo:</strong> ${m.fechaBautismo || '—'} | <strong>Fecha de Membresía:</strong> ${m.fechaMembresia || '—'} | <strong>Bautismo en Espíritu Santo:</strong> ${(m.bautismoEspirituSanto === 'Sí' || m.bautismoEspirituSanto === 'Si') ? 'Sí' : 'No'}</p>
     <p><strong>Contacto de Emergencia:</strong> ${m.contactoEmergencia || '—'}</p>
     <p><strong>Profesión / Ocupación:</strong> ${m.profesion || '—'} | <strong>Habilidades / Talentos:</strong> ${m.habilidades || '—'}</p>
     <p><strong>Familia:</strong> ${m.familia ? `${m.familia}${m.parentesco ? ' (' + m.parentesco + ')' : ''}` : '—'}</p>
@@ -7036,16 +7052,19 @@ function generateModuleReportData(mod) {
 
     if (opt === 'completo' || opt === 'directorio') {
       body += `<h3>Directorio de Miembros (${members.length})</h3>
-        <table><thead><tr><th>Nombre</th><th>Edad/Sexo</th><th>Categoría</th><th>Estado</th><th>Teléfono</th><th>Dirección</th><th>Familia</th></tr></thead>
+        <table><thead><tr><th>Nombre</th><th>Edad/Sexo</th><th>Categoría</th><th>Estado</th><th>F. Bautismo</th><th>F. Membresía</th><th>Baut. E.S.</th><th>Teléfono</th><th>Dirección</th><th>Familia</th></tr></thead>
         <tbody>${members.map(m => `<tr>
           <td><strong>${m.nombre}</strong></td>
           <td>${calcAge(m.dob) ?? '—'} (${m.sexo || '—'})</td>
           <td>${catName('categorias', m.categoria)}</td>
           <td>${formatMemberEstado(m)}</td>
+          <td>${m.fechaBautismo || '—'}</td>
+          <td>${m.fechaMembresia || '—'}</td>
+          <td>${(m.bautismoEspirituSanto === 'Sí' || m.bautismoEspirituSanto === 'Si') ? 'Sí' : 'No'}</td>
           <td>${m.tel || '—'}</td>
           <td>${m.direccion || '—'}</td>
           <td>${m.familia ? `${m.familia}${m.parentesco ? ' (' + m.parentesco + ')' : ''}` : '—'}</td>
-        </tr>`).join('') || '<tr><td colspan="7">Sin miembros registrados.</td></tr>'}</tbody></table>`;
+        </tr>`).join('') || '<tr><td colspan="10">Sin miembros registrados.</td></tr>'}</tbody></table>`;
     }
     if (opt === 'completo' || opt === 'familias') {
       const groups = {};

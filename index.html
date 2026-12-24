@@ -620,7 +620,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
 
 <div id="unsent-banner">
   <span id="unsent-text">Tienes cambios locales sin enviar al Pastor.</span>
-  <button onclick="exportPartialPackage()">Exportar paquete ahora</button>
+  <button id="unsent-action-btn" onclick="handleUnsentBannerAction()">Exportar paquete ahora</button>
 </div>
 
 <header>
@@ -2612,12 +2612,31 @@ function getMemberAulaED(m) {
   return aula ? aula.id : '';
 }
 
+function handleUnsentBannerAction() {
+  if (isPastorSession()) {
+    const respaldoBtn = document.querySelectorAll('#main-nav button')[10];
+    openModule('respaldo', respaldoBtn);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } else {
+    exportPartialPackage(true);
+  }
+}
+
 function updateUnsentBanner() {
   const b = document.getElementById('unsent-banner');
+  if (!b) return;
   if (db.meta.lastLocalChange && (!db.meta.lastExport || db.meta.lastLocalChange > db.meta.lastExport)) {
     b.style.display = 'flex';
     const d = db.meta.lastLocalChange.slice(0, 10);
-    document.getElementById('unsent-text').textContent = `Tienes cambios locales sin enviar al Pastor (último cambio: ${d}).`;
+    const txtEl = document.getElementById('unsent-text');
+    const btnEl = document.getElementById('unsent-action-btn');
+    if (isPastorSession()) {
+      if (txtEl) txtEl.textContent = `Tienes cambios locales sin respaldar (último cambio: ${d}).`;
+      if (btnEl) btnEl.textContent = 'Ir a Respaldo';
+    } else {
+      if (txtEl) txtEl.textContent = `Tienes cambios locales sin enviar al Pastor (último cambio: ${d}).`;
+      if (btnEl) btnEl.textContent = 'Enviar respaldo ahora';
+    }
   } else {
     b.style.display = 'none';
   }
@@ -2748,6 +2767,7 @@ function applySession(user) {
     }
   });
 
+  updateUnsentBanner();
   if (firstAllowedMod) {
     openModule(firstAllowedMod, firstAllowedBtn);
   }

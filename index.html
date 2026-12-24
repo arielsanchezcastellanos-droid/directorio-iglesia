@@ -602,6 +602,10 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
       </div>
       <button type="button" id="login-submit-btn" class="btn btn-primary login-submit" onclick="handleLogin(event)">Entrar al Sistema</button>
     </form>
+    <div style="margin-top:10px;text-align:center">
+      <button type="button" id="btn-check-update-login" class="btn btn-outline" style="width:100%;justify-content:center;padding:8px 12px;font-size:0.86rem" onclick="checkForAppUpdate(true)">🔄 Actualizar aplicación</button>
+      <div id="update-check-status" style="font-size:0.78rem;color:var(--muted);margin-top:4px"></div>
+    </div>
     <div class="login-foot">
       <span>100% Sin conexión</span>
       <span>Esquema v2</span>
@@ -634,6 +638,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
   <div class="session-bar">
     <div class="meta" id="header-stats">Cargando...</div>
     <span class="session-badge" id="session-user-label">Invitado</span>
+    <button class="btn-logout" id="btn-check-update" style="background:#0f766e;border-color:#14b8a6" onclick="checkForAppUpdate(true)">🔄 Actualizar</button>
     <button class="btn-logout" id="btn-change-my-pass" onclick="openChangeMyPasswordModal()">Cambiar contraseña</button>
     <button class="btn-logout" onclick="showLoginScreen()">Cerrar sesión</button>
   </div>
@@ -1922,10 +1927,7 @@ tr.sunday-divider td { border-top: 3px solid var(--primary-light); }
     <h2>Espacio Utilizado en IndexedDB (Almacenamiento Local Amplio)</h2>
     <div id="storage-text" style="font-weight:600;font-size:0.9rem"></div>
     <div class="progress-wrap"><div id="storage-bar" class="progress-bar" style="width:0%"></div></div>
-    <div class="actions-row" style="margin-top:10px">
-      <button type="button" class="btn btn-sm btn-outline" id="btn-check-update" onclick="checkForAppUpdate(true)">🔄 Buscar actualización</button>
-      <span id="update-check-status" style="font-size:0.8rem;color:var(--muted)"></span>
-    </div>
+
   </div>
 
   <div class="card">
@@ -2697,8 +2699,11 @@ function showLoginScreen() {
   }
 }
 
-function handleLogin(ev) {
+async function handleLogin(ev) {
   if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+  if (window._dbReadyPromise) {
+    try { await window._dbReadyPromise; } catch (e) {}
+  }
   const uEl = document.getElementById('login-user');
   const pEl = document.getElementById('login-pass');
   const errEl = document.getElementById('login-error');
@@ -7739,7 +7744,7 @@ updateUnsentBanner();
 updateStorageMeter();
 updateHeaderStats();
 showLoginScreen();
-initIndexedDBData();
+window._dbReadyPromise = initIndexedDBData();
 checkIncomingSharedFile();
 (function bindLoginDirect() {
   const btn = document.getElementById('login-submit-btn');
@@ -7773,6 +7778,7 @@ let _lastUpdateCheckTs = 0;
 async function checkForAppUpdate(manual = false) {
   const statusEl = document.getElementById('update-check-status');
   const btnEl = document.getElementById('btn-check-update');
+  const btnLoginEl = document.getElementById('btn-check-update-login');
 
   if (!(location.protocol === 'https:' || location.hostname === 'localhost')) {
     if (manual) alert('Las actualizaciones automáticas solo funcionan desde el enlace web en GitHub Pages.');
@@ -7788,6 +7794,7 @@ async function checkForAppUpdate(manual = false) {
 
   if (manual && statusEl) statusEl.textContent = 'Buscando...';
   if (manual && btnEl) btnEl.disabled = true;
+  if (manual && btnLoginEl) btnLoginEl.disabled = true;
 
   try {
     if ('serviceWorker' in navigator) {
@@ -7845,6 +7852,7 @@ async function checkForAppUpdate(manual = false) {
     }
   } finally {
     if (manual && btnEl) btnEl.disabled = false;
+    if (manual && btnLoginEl) btnLoginEl.disabled = false;
   }
 }
 
@@ -7852,6 +7860,7 @@ async function checkForAppUpdate(manual = false) {
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+    setTimeout(() => checkForAppUpdate(false), 1200);
   });
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data && event.data.type === 'NEW_VERSION_AVAILABLE') {

@@ -2502,8 +2502,8 @@ function migrateDB(data) {
   }
   if (!Array.isArray(merged.usuarios) || !merged.usuarios.length) merged.usuarios = defaultUsers();
   merged.usuarios.forEach(u => {
-    if ((u.protegido || String(u.username || '').toLowerCase() === 'pastor') && Array.isArray(u.modulos) && !u.modulos.includes('panel')) {
-      u.modulos.unshift('panel');
+    if (u.protegido || u.id === 'u_pastor' || String(u.username || '').toLowerCase() === 'pastor') {
+      u.modulos = ALL_MODULES.map(m => m.id);
     }
   });
   if (Array.isArray(merged.miembros)) {
@@ -2760,8 +2760,10 @@ function applySession(user) {
   let firstAllowedMod = null;
   let firstAllowedBtn = null;
 
+  const isPastor = !!(user && (user.protegido || user.id === 'u_pastor' || String(user.username || '').toLowerCase() === 'pastor'));
+  if (isPastor) user.modulos = ALL_MODULES.map(m => m.id);
   ALL_MODULES.forEach((modInfo, idx) => {
-    const allowed = (user.modulos || []).includes(modInfo.id);
+    const allowed = isPastor || (user.modulos || []).includes(modInfo.id);
     const btn = navButtons[idx];
     if (btn) {
       btn.style.display = allowed ? 'inline-block' : 'none';
@@ -2823,12 +2825,13 @@ function saveUserAccount() {
   if (!nombre || !username) return alert('Nombre y Usuario son obligatorios.');
   const existing = db.usuarios.find(u => u.id === id);
   if (!id && !password) return alert('Indica una contraseña para el nuevo usuario.');
+  const isPastorAcc = !!(username === 'pastor' || (existing && (existing.protegido || existing.id === 'u_pastor')));
   const obj = {
     id: id || uid(),
     nombre,
     username,
     password: password || (existing ? existing.password : '1234'),
-    modulos,
+    modulos: isPastorAcc ? ALL_MODULES.map(m => m.id) : modulos,
     aulasAsignadas,
     accesoOracionPrivada: (existing && existing.protegido) ? true : accesoOracionPrivada,
     protegido: existing ? !!existing.protegido : false,
@@ -2872,7 +2875,7 @@ function resetUserForm() {
 
 
 function openModule(id, btn) {
-  if (currentSessionUser && !(currentSessionUser.modulos || []).includes(id)) return;
+  if (currentSessionUser && !isPastorSession() && !(currentSessionUser.modulos || []).includes(id)) return;
   document.querySelectorAll('.module').forEach(m => m.classList.remove('active'));
   document.getElementById('mod-' + id).classList.add('active');
   document.querySelectorAll('#main-nav button').forEach(b => b.classList.remove('active'));

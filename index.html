@@ -2540,8 +2540,6 @@ function saveDB(markChange = true) {
       }
     }
   });
-  const senderInp = document.getElementById('sync-sender');
-  if (senderInp) senderInp.value = user ? (user.nombre || user.username || '') : '';
   updateUnsentBanner();
   updateStorageMeter();
   updateHeaderStats();
@@ -2774,6 +2772,8 @@ function applySession(user) {
     }
   });
 
+  const senderInp = document.getElementById('sync-sender');
+  if (senderInp) senderInp.value = user ? (user.nombre || user.username || '') : '';
   updateUnsentBanner();
   if (firstAllowedMod) {
     openModule(firstAllowedMod, firstAllowedBtn);
